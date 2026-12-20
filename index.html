@@ -209,7 +209,7 @@ textarea{min-height:92px;resize:vertical;width:100%}
     </section>
     <section class="card">
       <h3 data-i="m2">2. Photo coach</h3>
-      <p data-i="m2t">9,912 photos from the PetFinder.my Pawpularity contest. A small pretrained network (MobileNetV3-Small, 3.7 MB) turns each photo into a vector; linear models predict the appeal score and 12 composition flags. The photo score shown is the appeal score minus 8 points per problem detected, because the problem detectors are more reliable than the appeal score. It runs on the device with ONNX Runtime Web.</p>
+      <p data-i="m2t">9,912 photos from the PetFinder.my Pawpularity contest. A small pretrained network (MobileNetV3-Small, 3.7 MB) turns each photo into a vector; linear models predict the appeal score and 12 composition flags. Checked on 14,652 real listings, the appeal score of the first photo predicts a long stay (AUC 0.60), even at equal age, species and photo count. The problem detectors do not predict adoption, so the tips are photography advice and the score shown is the appeal score alone. It runs on the device with ONNX Runtime Web.</p>
       <div class="rows" id="flagRows"></div>
     </section>
     <section class="card">
@@ -226,7 +226,7 @@ textarea{min-height:92px;resize:vertical;width:100%}
     </section>
     <section class="card">
       <h3 data-i="m5">5. Limits</h3>
-      <p data-i="m5t">The model is least accurate for pets aged 3 to 12 months. The appeal score is pulled toward the middle: it is best used to compare photos of the same pet. Text sentiment used in training is not computed in the browser, so it is treated as missing. Breed and state lists are shortened in this demo.</p>
+      <p data-i="m5t">The model is least accurate for pets aged 3 to 12 months. The appeal score is pulled toward the middle: it is best used to compare photos of the same pet. The deployed model does not use the text sentiment of the description, which the browser cannot compute; dropping it costs little accuracy.</p>
     </section>
   </div>
 </div>
@@ -252,10 +252,10 @@ const T = {
   mTitle:"Comment fonctionne FurEver Fund",mText:"Deux petits modèles, entraînés sur les données publiques de PetFinder.my, tournent entièrement dans le navigateur du visiteur. L'hébergement est une page statique : le coût reste quasi nul, quel que soit le trafic.",
   k1:"AUC, risque de long séjour (groupé par sauveteur)",k2:"C-index, délai d'adoption",k3:"Kappa quadratique, 5 classes",k4:"RMSE du score photo (référence 20,6)",
   m1:"1. Modèle de séjour",m1t:"14 993 fiches PetFinder.my. La vitesse d'adoption n'est connue que sous forme d'intervalle (adopté entre J8 et J30, ou pas adopté à J100) : le modèle principal est un modèle de survie XGBoost à censure par intervalle. Un second modèle XGBoost estime le risque d'attendre encore à J100. La validation utilise 5 plis groupés par sauveteur. Les risques sont bien calibrés : quand il annonce 42 %, environ 41 % de ces animaux attendaient encore.",
-  m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Le score affiché est le score d'attrait moins 8 points par défaut détecté, car les détecteurs de défauts sont plus fiables que le score d'attrait. Il tourne sur l'appareil avec ONNX Runtime Web.",
+  m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Vérifié sur 14 652 fiches réelles, le score d'attrait de la première photo prédit le long séjour (AUC 0,60), même à âge, espèce et nombre de photos égaux. Les détecteurs de défauts ne prédisent pas l'adoption : les conseils sont des conseils de photographie, et le score affiché est le score d'attrait seul. Il tourne sur l'appareil avec ONNX Runtime Web.",
   m3:"3. Objectif de parrainage",m3t:"Objectif = mois prévus au refuge (au moins un demi-mois, au plus 12) × coût mensuel des soins selon l'espèce. Les coûts par défaut sont provisoires et doivent être remplacés par les chiffres réels de chaque refuge.",costDog:"Soins mensuels, chien (MYR)",costCat:"Soins mensuels, chat (MYR)",
   m4:"4. Coût d'exploitation",m4t:"Pas de serveur ni d'API payante. Une première visite télécharge environ 20 Mo (modèles et moteur ONNX), ensuite mis en cache. Sur un hébergeur statique gratuit comme Cloudflare Pages, 1 000 utilisateurs représentent environ 20 Go de bande passante et 0 USD. Des frais de paiement s'appliqueraient une fois de vrais dons connectés.",
-  m5:"5. Limites",m5t:"Le modèle est le moins précis pour les animaux de 3 à 12 mois. Le score d'attrait est tiré vers le milieu : il sert surtout à comparer des photos du même animal. Le sentiment du texte utilisé à l'entraînement n'est pas calculé dans le navigateur, il est traité comme manquant. Les listes de races et d'États sont raccourcies dans cette démo.",
+  m5:"5. Limites",m5t:"Le modèle est le moins précis pour les animaux de 3 à 12 mois. Le score d'attrait est tiré vers le milieu : il sert surtout à comparer des photos du même animal. Le modèle déployé n'utilise pas le sentiment de la description, que le navigateur ne peut pas calculer ; s'en passer coûte peu de précision.",
   foot:"Réalisé par Dr MVOGO ELOUNDOU Guy Dieudonné pour le hackathon PetFinder.my – AI Fur Good. Données : PetFinder.my (Kaggle)."}
 };
 // English text lives in the HTML; capture it once.
@@ -290,7 +290,7 @@ const w = () => W[lang];
 
 // ---------- form options ----------
 const OPTS = {
-  breed: () => [[307, w().mixed], [266, w().dsh], [264, w().dmh], [265, w().dlh]],
+  breed: () => { const b = fromLabels('breed', 'BreedID', 'BreedName', r => r.Type === species); return b ? [[307, w().mixed], ...b.filter(r => r[0] !== 307).sort((x, y) => String(x[1]).localeCompare(y[1]))] : [[307, w().mixed], [266, w().dsh], [264, w().dmh], [265, w().dlh]]; },
   gender: () => [[1, w().male], [2, w().female], [3, w().mixedSex]],
   size: () => [[1, w().small], [2, w().medium], [3, w().large], [4, w().xl]],
   fur: () => [[1, w().short], [2, w().mediumF], [3, w().long]],
@@ -300,8 +300,10 @@ const OPTS = {
   deworm: () => [[1, w().yes], [2, w().no], [3, w().unsure]],
   ster: () => [[1, w().yes], [2, w().no], [3, w().unsure]],
   health: () => [[1, w().healthy], [2, w().minor], [3, w().serious]],
-  state: () => [[41326, 'Selangor'], [41401, 'Kuala Lumpur'], [41327, 'Pulau Pinang'], [41336, 'Johor'], [41330, 'Perak']],
+  state: () => fromLabels('state', 'StateID', 'StateName') || [[41326, 'Selangor'], [41401, 'Kuala Lumpur'], [41327, 'Pulau Pinang'], [41336, 'Johor'], [41330, 'Perak']],
 };
+let LABELS = null; // full PetFinder.my tables (models/labels.json), when present
+const fromLabels = (k, idKey, nameKey, filter) => LABELS && LABELS[k] ? LABELS[k].filter(filter || (() => true)).map(r => [r[idKey], r[nameKey]]) : null;
 const DEFAULTS = {breed: 307, gender: 1, size: 2, fur: 1, color1: 2, color2: 7, vacc: 2, deworm: 1, ster: 2, health: 1, state: 41326};
 function fillSelects() {
   for (const [id, f] of Object.entries(OPTS)) {
@@ -327,9 +329,10 @@ function profile() {
     name: $('name').value.trim(), desc: $('desc').value, rescuer: n('rescuer')};
 }
 function features(p) {
-  const words = p.desc.trim() ? p.desc.trim().split(/\s+/).length : 0;
+  const words = p.descWords ?? (p.desc.trim() ? p.desc.trim().split(/\s+/).length : 0);
+  const chars = p.descLen ?? p.desc.length;
   const f = {...p, is_mixed_breed: (p.Breed1 === 307 || p.Breed2 > 0) ? 1 : 0, has_name: p.name ? 1 : 0,
-    desc_len: p.desc.length, desc_words: words, age_years: p.Age / 12, fee_free: p.Fee === 0 ? 1 : 0, photo_none: p.PhotoAmt === 0 ? 1 : 0,
+    desc_len: chars, desc_words: words, age_years: p.Age / 12, fee_free: p.Fee === 0 ? 1 : 0, photo_none: p.PhotoAmt === 0 ? 1 : 0,
     sent_score: NaN, sent_mag: NaN, sent_n: NaN, rescuer_count: p.rescuer};
   return M.featureList.map(k => f[k]);
 }
@@ -354,15 +357,14 @@ function update() {
   const tag = r.risk >= 0.4 ? ['tagHigh', '#a61b0e', '#fff'] : r.risk >= 0.2 ? ['tagMid', '#f26b21', '#1d1206'] : ['tagLow', '#2b6cb0', '#fff'];
   const t = $('rTag'); t.textContent = w()[tag[0]]; t.style.background = tag[1]; t.style.color = tag[2];
   $('rGoalNote').textContent = w().goalNote(r.months.toFixed(1), costFor(p.Type));
+  // Only levers about the listing itself: health-care fields are confounded with age in the data (see notebook 1, section 6b).
   const base = r.risk, L = w().lv, out = [];
   const tryLever = (key, ok, change) => { if (!ok) return; const q = {...p}; change(q); const d = score(q).risk - base; if (d < -0.005) out.push([key, d]); };
-  tryLever('photos', true, q => q.PhotoAmt = p.PhotoAmt + 3);
+  tryLever('photos', true, q => q.PhotoAmt = (p.PhotoAmt || 0) + 3);
   tryLever('video', p.VideoAmt === 0, q => q.VideoAmt = 1);
-  tryLever('desc', p.desc.trim().split(/\s+/).length < 60, q => q.desc = p.desc + ' ' + 'friendly calm healthy playful loves people and other pets '.repeat(8));
+  const nw = p.desc.trim() ? p.desc.trim().split(/\s+/).length : 0;
+  tryLever('desc', nw < 60, q => { q.descWords = 80; q.descLen = Math.round(80 * (nw ? Math.min(10, Math.max(3, p.desc.length / nw)) : 5.5)); });
   tryLever('fee', p.Fee > 0, q => q.Fee = 0);
-  tryLever('vacc', p.Vaccinated !== 1, q => q.Vaccinated = 1);
-  tryLever('ster', p.Sterilized !== 1, q => q.Sterilized = 1);
-  tryLever('deworm', p.Dewormed !== 1, q => q.Dewormed = 1);
   out.sort((a, b) => a[1] - b[1]);
   $('levers').innerHTML = out.length ? out.map(([k, d]) => `<li><span>${esc(L[k])}</span><span class="d">${Math.round(d * 100)} ${w().pts}</span></li>`).join('')
     : `<li><span>${esc(w().noLever)}</span></li>`;
@@ -373,6 +375,7 @@ $('species').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   species = +b.dataset.v;
   $('species').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const keep = $('breed').value; fillSelects(); if (![...$('breed').options].some(o => o.value === keep)) $('breed').value = 307;
   update();
 });
 $('costDog').addEventListener('input', () => { update(); renderFeed(); });
@@ -417,8 +420,8 @@ function tipsFor(r) {
   if (r.dark) out.push([0.6, w().tips.dark]);
   return out.sort((a, b) => b[0] - a[0]).slice(0, 3).map(t => t[1]);
 }
-// Photo score = appeal score minus 8 points per problem detected (the flag detectors are the more reliable signal).
-const quality = r => Math.max(1, r.score - 8 * tipsFor(r).length);
+// Photo score = appeal score minus the penalty per detected problem stored in the model file.
+const quality = r => Math.max(1, r.score - (M.coach.penalty_per_problem ?? 0) * tipsFor(r).length);
 function rerenderPhotos() {
   const done = photos.filter(p => p.r), best = done.length > 1 ? done.reduce((a, b) => quality(a.r) >= quality(b.r) ? a : b) : null;
   $('photosOut').innerHTML = photos.map(p => {
@@ -511,6 +514,7 @@ async function boot() {
       getJSON('models/long_stay_clf.json', n => { got.b = n; show(); }),
       getJSON('models/feature_list.json', () => {}),
       getJSON('models/photo_coach_model.json', n => { got.c = n; show(); })]);
+    try { LABELS = await getJSON('models/labels.json', () => {}); fillSelects(); } catch (e) { LABELS = null; }
     M.aft = FF.loadXgb(aft); M.clf = FF.loadXgb(clf); M.featureList = fl; M.coach = coachM;
     update(); renderFeed(); renderFlags();
     ort.env.wasm.numThreads = 1;

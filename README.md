@@ -12,10 +12,13 @@ AI sponsorship tool for animal shelters, built for the Kaggle hackathon **PetFin
 ## Models
 | Model | Data | Validation | Result |
 |---|---|---|---|
-| Interval-censored XGBoost AFT (days to adoption) | PetFinder.my Adoption Prediction, 14,993 listings | 5 folds grouped by rescuer | C-index 0.679, quadratic kappa 0.39 |
-| XGBoost long-stay classifier (not adopted at day 100) | same | same | AUC 0.767 (logistic baseline 0.695), well calibrated |
+| Interval-censored XGBoost AFT (days to adoption) | PetFinder.my Adoption Prediction, 14,993 listings | 5 folds grouped by rescuer | C-index 0.680, quadratic kappa 0.39 |
+| XGBoost long-stay classifier (not adopted at day 100) | same | same | AUC 0.766 (logistic baseline 0.694), well calibrated |
 | MobileNetV3-Small + ridge (appeal score) | PetFinder.my Pawpularity, 9,912 photos | 5-fold CV | RMSE 19.4 (mean baseline 20.6) |
 | MobileNetV3-Small + logistic heads (12 photo flags) | same | 5-fold CV | AUC 0.62–0.99 |
+| Appeal score of the first photo vs. long stay | 14,652 Adoption listings with a photo | 5 folds grouped by rescuer | AUC 0.60; still significant at equal age, species and photo count |
+
+The deployed stay models use no text sentiment (the browser cannot compute it); dropping it changes AUC from 0.767 to 0.766.
 
 Training notebooks: [`notebooks/`](notebooks/) (run on Kaggle with the hackathon data).
 
