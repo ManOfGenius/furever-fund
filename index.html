@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FurEver Fund</title>
+<meta name="claude:search" content="FurEver Fund is a sponsorship tool for animal shelters. A rescuer enters a pet's profile to see its predicted shelter stay, its risk of not being adopted within 100 days and a fundraising goal, and checks listing photos with an in-browser photo coach. Donors browse pets ranked by need. Warm orange and ink colours, friendly rounded type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#17130f);--card:light-dark(#ffffff,#221c17);--ink:light-dark(#1d2433,#f4ece4);--mute:light-dark(#5b6272,#b9ada1);--line:light-dark(#efe3d6,#3a3029);--or:#f26b21;--orsoft:light-dark(#ffe6d6,#4a2a16);--sky:light-dark(#1f6fc8,#7fb6f2);--red:light-dark(#c0392b,#ff8a7a);--ok:light-dark(#2266aa,#8cc4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--or);color:#1d1206}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:64px}
+.logo{font:700 26px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px;color:#1d1206;text-decoration:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{color:#1d1206;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#1d1206;color:#fff}
+.lang{border:2px solid #1d1206;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px;color:#1d1206}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#shelter"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="21" r="8" fill="#1d1206"/><circle cx="8" cy="12" r="4" fill="#1d1206"/><circle cx="14" cy="6.5" r="4" fill="#1d1206"/><circle cx="21" cy="6.5" r="4" fill="#1d1206"/><circle cx="27" cy="12" r="4" fill="#1d1206"/><path d="M17 26c-2-2-5-3-5-6a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 3-3 4-5 6z" fill="#f26b21"/></svg>FurEver Fund</a>
+  <nav>
+    <a href="#shelter" data-i="navShelter">For shelters</a>
+    <a href="#donate" data-i="navDonate">For donors</a>
+    <a href="#method" data-i="navMethod">How it works</a>
+  </nav>
+  <button class="lang" id="lang" type="button">FR</button>
+</div></header>
+
+<div id="loading" class="wrap" style="padding:14px 18px" role="status"><span data-i="loading">Loading models…</span> <span id="loadPct"></span></div>
+
+<!-- ============ SHELTER VIEW ============ -->
+<style>
+.view{display:none}.view.on{display:block}
+.hero{padding:28px 0 8px}
+.hero p{max-width:68ch;color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;padding:18px 0 34px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+input,select,textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;min-height:44px;font-weight:400}
+textarea{min-height:92px;resize:vertical;width:100%}
+.full{grid-column:1/-1}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;font-weight:700}
+.seg button[aria-pressed=true]{border-color:var(--or);background:var(--orsoft)}
+.result{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:16px}
+@media(max-width:900px){.result{position:static;order:-1}}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big div{background:var(--orsoft);border-radius:14px;padding:12px}
+.big b{display:block;font:700 clamp(26px,3vw,34px) "Baloo 2",sans-serif;line-height:1.1}
+.big span{font-size:13px;color:var(--mute)}
+.risk{height:14px;border-radius:99px;background:linear-gradient(90deg,#f7c59f,#f26b21,#a61b0e);position:relative;margin:16px 0 4px}
+.risk i{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.tag{display:inline-block;font-weight:700;padding:3px 10px;border-radius:99px;font-size:14px}
+.levers{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+.levers li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.levers .d{font-weight:700;color:var(--ok)}
+</style>
+<main id="shelter" class="view">
+<div class="wrap">
+  <section class="hero">
+    <h1 data-i="heroTitle">Fund the pets who wait the longest</h1>
+    <p data-i="heroText">Describe a shelter pet. FurEver Fund predicts how long it is likely to wait for a home, sets a fair sponsorship goal to cover its care in the meantime, and shows which changes to the listing are linked to faster adoption. Everything runs in your browser: no data leaves this page.</p>
+  </section>
+
+  <div class="grid">
+    <form class="card" id="pet" autocomplete="off">
+      <h3 data-i="profile">Pet profile</h3>
+      <p class="small" data-i="sampleNote">Pre-filled with a sample profile. Change any field.</p>
+      <div class="fields">
+        <label class="full"><span data-i="fName">Name</span><input id="name" value="Mochi"></label>
+        <div class="full"><span style="font-weight:700;font-size:14px" data-i="fSpecies">Species</span>
+          <div class="seg" id="species"><button type="button" data-v="1" aria-pressed="true" data-i="dog">Dog</button><button type="button" data-v="2" aria-pressed="false" data-i="cat">Cat</button></div></div>
+        <label><span data-i="fAge">Age (months)</span><input id="age" type="number" min="0" max="255" value="14"></label>
+        <label><span data-i="fBreed">Breed</span><select id="breed"></select></label>
+        <label><span data-i="fGender">Sex</span><select id="gender"></select></label>
+        <label><span data-i="fSize">Size when grown</span><select id="size"></select></label>
+        <label><span data-i="fFur">Fur length</span><select id="fur"></select></label>
+        <label><span data-i="fColor">Main colour</span><select id="color1"></select></label>
+        <label><span data-i="fColor2">Second colour</span><select id="color2"></select></label>
+        <label><span data-i="fVacc">Vaccinated</span><select id="vacc"></select></label>
+        <label><span data-i="fDeworm">Dewormed</span><select id="deworm"></select></label>
+        <label><span data-i="fSter">Sterilised</span><select id="ster"></select></label>
+        <label><span data-i="fHealth">Health</span><select id="health"></select></label>
+        <label><span data-i="fFee">Adoption fee (MYR)</span><input id="fee" type="number" min="0" value="0"></label>
+        <label><span data-i="fQty">Pets in listing</span><input id="qty" type="number" min="1" max="20" value="1"></label>
+        <label><span data-i="fPhotos">Photos on listing</span><input id="photos" type="number" min="0" max="30" value="1"></label>
+        <label><span data-i="fVideos">Videos</span><input id="videos" type="number" min="0" max="8" value="0"></label>
+        <label><span data-i="fState">State (Malaysia)</span><select id="state"></select></label>
+        <label><span data-i="fRescuer">Listings by this rescuer</span><input id="rescuer" type="number" min="1" value="3"></label>
+        <label class="full"><span data-i="fDesc">Description</span><textarea id="desc">Mochi is a gentle boy found near a market. He is shy at first but loves belly rubs once he knows you.</textarea></label>
+      </div>
+    </form>
+
+    <div class="result">
+      <section class="card" aria-live="polite">
+        <h3 id="rTitle"></h3>
+        <div class="big">
+          <div><b id="rDays">–</b><span data-i="rDays">expected days to adoption</span></div>
+          <div><b id="rRisk">–</b><span data-i="rRisk">chance still waiting at day 100</span></div>
+          <div><b id="rGoal">–</b><span data-i="rGoal">sponsorship goal</span></div>
+        </div>
+        <div class="risk" aria-hidden="true"><i id="rMark" style="left:0"></i></div>
+        <div class="small" style="display:flex;justify-content:space-between"><span data-i="low">Lower risk</span><span data-i="high">Higher risk</span></div>
+        <p style="margin:12px 0 0"><span class="tag" id="rTag"></span> <span class="small" id="rGoalNote"></span></p>
+      </section>
+      <section class="card">
+        <h3 data-i="leversTitle">What could shorten the wait</h3>
+        <p class="small" data-i="leversNote">Change in the model's risk if you update the listing. These are associations learned from past listings, not guarantees.</p>
+        <ul class="levers" id="levers"></ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- photo coach -->
+<style>
+.coach{background:var(--ink);color:var(--bg);padding:34px 0 40px}
+.coach p{max-width:70ch}
+.drop{border:2.5px dashed #f7a46f;border-radius:18px;padding:22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0}
+.drop.over{background:#f26b2133}
+.pick{background:var(--or);color:#1d1206;border:0;border-radius:99px;padding:12px 22px;font-weight:700;min-height:44px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ph{background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;border:3px solid transparent}
+.ph.best{border-color:var(--or)}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ph div{padding:12px}
+.ph b{font:700 28px "Baloo 2",sans-serif}
+.ph ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.badge{background:var(--or);color:#1d1206;font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+</style>
+<section class="coach">
+  <div class="wrap">
+    <h2 data-i="coachTitle">Photo coach</h2>
+    <p data-i="coachText">Listings with no photo are the ones most likely to still be waiting at day 100. Add one or more photos of the pet: the coach scores how appealing each one is, flags common problems and picks the best cover photo. The photos are analysed on your device and never uploaded.</p>
+    <div class="drop" id="drop">
+      <button class="pick" type="button" id="pickBtn" data-i="pick">Choose photos</button>
+      <input type="file" id="files" accept="image/*" multiple hidden>
+      <span class="small" style="color:inherit;opacity:.8" data-i="dropHint">or drop them here</span>
+    </div>
+    <div class="photos" id="photosOut"></div>
+  </div>
+</section>
+</main>
+
+<!-- ============ DONOR VIEW ============ -->
+<style>
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding:18px 0 40px}
+.pet{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.pet h3{margin:0;font-size:24px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}
+.give{display:flex;gap:6px;flex-wrap:wrap}.give button{border:2px solid var(--or);background:transparent;border-radius:99px;padding:8px 14px;font-weight:700;min-height:44px}
+.give button:hover{background:var(--orsoft)}
+.sum{display:flex;flex-wrap:wrap;gap:22px;margin-top:10px}.sum b{font:700 32px "Baloo 2",sans-serif;display:block}
+</style>
+<main id="donate" class="view">
+<div class="wrap">
+  <section class="hero">
+    <h1 data-i="donTitle">Sponsor a pet who is likely to wait</h1>
+    <p data-i="donText">Pets are ranked by how likely they are to still be in the shelter after 100 days. Each goal covers food and care until the predicted adoption date.</p>
+    <p class="small" data-i="donSample">Sample profiles for this demo. Pledges are simulated and stay in your browser: no payment is taken.</p>
+    <div class="sum"><div><b id="sRaised">0</b><span class="small" data-i="sRaised">pledged in this demo (MYR)</span></div><div><b id="sFunded">0</b><span class="small" data-i="sFunded">pets fully funded</span></div></div>
+  </section>
+  <div class="feed" id="feed"></div>
+</div>
+</main>
+
+<!-- ============ METHOD VIEW ============ -->
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:12px 0 40px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 22px}
+.kpi div{background:var(--orsoft);border-radius:14px;padding:12px}.kpi b{font:700 30px "Baloo 2",sans-serif;display:block}
+.rows{display:flex;flex-direction:column;gap:6px}.rows div{display:grid;grid-template-columns:9em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px}
+.rows .b{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.rows .b i{display:block;height:100%;background:var(--sky)}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+</style>
+<main id="method" class="view">
+<div class="wrap">
+  <section class="hero">
+    <h1 data-i="mTitle">How FurEver Fund works</h1>
+    <p data-i="mText">Two small models, trained on PetFinder.my public data, run entirely in the visitor's browser. Hosting is a static page, so the running cost stays near zero whatever the traffic.</p>
+  </section>
+  <div class="kpi">
+    <div><b>0.767</b><span class="small" data-i="k1">AUC, long-stay risk (grouped by rescuer)</span></div>
+    <div><b>0.679</b><span class="small" data-i="k2">C-index, time to adoption</span></div>
+    <div><b>0.39</b><span class="small" data-i="k3">Quadratic kappa, 5 speed classes</span></div>
+    <div><b>19.4</b><span class="small" data-i="k4">Photo score RMSE (baseline 20.6)</span></div>
+  </div>
+  <div class="cols">
+    <section class="card">
+      <h3 data-i="m1">1. Stay model</h3>
+      <p data-i="m1t">14,993 PetFinder.my listings. The adoption speed is only known as an interval (adopted between day 8 and day 30, or not adopted at day 100), so the main model is an XGBoost survival model with interval censoring. A second XGBoost model estimates the chance of still waiting at day 100. Validation uses 5 folds grouped by rescuer, so the model is never scored on a rescuer it has already seen. Predicted risks are well calibrated: when it says 42%, about 41% of those pets were still waiting.</p>
+    </section>
+    <section class="card">
+      <h3 data-i="m2">2. Photo coach</h3>
+      <p data-i="m2t">9,912 photos from the PetFinder.my Pawpularity contest. A small pretrained network (MobileNetV3-Small, 3.7 MB) turns each photo into a vector; linear models predict the appeal score and 12 composition flags. It runs on the device with ONNX Runtime Web.</p>
+      <div class="rows" id="flagRows"></div>
+    </section>
+    <section class="card">
+      <h3 data-i="m3">3. Sponsorship goal</h3>
+      <p data-i="m3t">Goal = predicted months in the shelter (at least half a month, at most 12) × monthly care cost for the species. The default costs below are placeholders to be replaced by each shelter's real figures.</p>
+      <div class="cfg">
+        <label><span data-i="costDog">Monthly care, dog (MYR)</span><input id="costDog" type="number" min="0" value="150"></label>
+        <label><span data-i="costCat">Monthly care, cat (MYR)</span><input id="costCat" type="number" min="0" value="100"></label>
+      </div>
+    </section>
+    <section class="card">
+      <h3 data-i="m4">4. Running cost</h3>
+      <p data-i="m4t">No server and no paid API. A first visit downloads about 20 MB (models and the ONNX runtime), cached afterwards. On a free static host such as Cloudflare Pages, 1,000 users cost about 20 GB of bandwidth and USD 0. Payment processing fees would apply once real donations are connected.</p>
+    </section>
+    <section class="card">
+      <h3 data-i="m5">5. Limits</h3>
+      <p data-i="m5t">The model is least accurate for pets aged 3 to 12 months. The appeal score is pulled toward the middle: it is best used to compare photos of the same pet. Text sentiment used in training is not computed in the browser, so it is treated as missing. Breed and state lists are shortened in this demo.</p>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="wrap small" style="padding:20px 18px 40px">
+  <span data-i="foot">Built by Dr MVOGO ELOUNDOU Guy Dieudonné for the PetFinder.my – AI Fur Good hackathon. Data: PetFinder.my (Kaggle).</span>
+</footer>
+
+<script src="ort/ort.min.js"></script>
+<script src="models.js"></script>
+<script>
+{
+const T = {
+ en:{},
+ fr:{navShelter:"Refuges",navDonate:"Donateurs",navMethod:"Méthode",loading:"Chargement des modèles…",
+  heroTitle:"Financer les animaux qui attendent le plus",heroText:"Décrivez un animal du refuge. FurEver Fund prédit combien de temps il risque d'attendre une famille, fixe un objectif de parrainage juste pour couvrir ses soins d'ici là, et montre quels changements de la fiche sont associés à une adoption plus rapide. Tout tourne dans votre navigateur : aucune donnée ne quitte la page.",
+  profile:"Fiche de l'animal",sampleNote:"Pré-remplie avec un exemple. Modifiez n'importe quel champ.",fName:"Nom",fSpecies:"Espèce",dog:"Chien",cat:"Chat",fAge:"Âge (mois)",fBreed:"Race",fGender:"Sexe",fSize:"Taille adulte",fFur:"Pelage",fColor:"Couleur principale",fColor2:"Deuxième couleur",fVacc:"Vacciné",fDeworm:"Vermifugé",fSter:"Stérilisé",fHealth:"Santé",fFee:"Frais d'adoption (MYR)",fQty:"Animaux dans la fiche",fPhotos:"Photos sur la fiche",fVideos:"Vidéos",fState:"État (Malaisie)",fRescuer:"Fiches de ce sauveteur",fDesc:"Description",
+  rDays:"jours d'attente prévus",rRisk:"risque d'attendre encore à J100",rGoal:"objectif de parrainage",low:"Risque faible",high:"Risque élevé",
+  leversTitle:"Ce qui pourrait raccourcir l'attente",leversNote:"Variation du risque prédit si vous modifiez la fiche. Ce sont des associations apprises sur des fiches passées, pas des garanties.",
+  coachTitle:"Coach photo",coachText:"Les fiches sans photo sont celles qui attendent le plus souvent encore à J100. Ajoutez une ou plusieurs photos : le coach note l'attrait de chacune, signale les défauts courants et choisit la meilleure photo de couverture. Les photos sont analysées sur votre appareil et jamais envoyées.",pick:"Choisir des photos",dropHint:"ou déposez-les ici",
+  donTitle:"Parrainez un animal qui risque d'attendre",donText:"Les animaux sont classés selon leur risque d'être encore au refuge après 100 jours. Chaque objectif couvre la nourriture et les soins jusqu'à la date d'adoption prévue.",donSample:"Profils d'exemple pour cette démo. Les promesses de don sont simulées et restent dans votre navigateur : aucun paiement n'est effectué.",sRaised:"promis dans cette démo (MYR)",sFunded:"animaux entièrement financés",
+  mTitle:"Comment fonctionne FurEver Fund",mText:"Deux petits modèles, entraînés sur les données publiques de PetFinder.my, tournent entièrement dans le navigateur du visiteur. L'hébergement est une page statique : le coût reste quasi nul, quel que soit le trafic.",
+  k1:"AUC, risque de long séjour (groupé par sauveteur)",k2:"C-index, délai d'adoption",k3:"Kappa quadratique, 5 classes",k4:"RMSE du score photo (référence 20,6)",
+  m1:"1. Modèle de séjour",m1t:"14 993 fiches PetFinder.my. La vitesse d'adoption n'est connue que sous forme d'intervalle (adopté entre J8 et J30, ou pas adopté à J100) : le modèle principal est un modèle de survie XGBoost à censure par intervalle. Un second modèle XGBoost estime le risque d'attendre encore à J100. La validation utilise 5 plis groupés par sauveteur. Les risques sont bien calibrés : quand il annonce 42 %, environ 41 % de ces animaux attendaient encore.",
+  m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Il tourne sur l'appareil avec ONNX Runtime Web.",
+  m3:"3. Objectif de parrainage",m3t:"Objectif = mois prévus au refuge (au moins un demi-mois, au plus 12) × coût mensuel des soins selon l'espèce. Les coûts par défaut sont provisoires et doivent être remplacés par les chiffres réels de chaque refuge.",costDog:"Soins mensuels, chien (MYR)",costCat:"Soins mensuels, chat (MYR)",
+  m4:"4. Coût d'exploitation",m4t:"Pas de serveur ni d'API payante. Une première visite télécharge environ 20 Mo (modèles et moteur ONNX), ensuite mis en cache. Sur un hébergeur statique gratuit comme Cloudflare Pages, 1 000 utilisateurs représentent environ 20 Go de bande passante et 0 USD. Des frais de paiement s'appliqueraient une fois de vrais dons connectés.",
+  m5:"5. Limites",m5t:"Le modèle est le moins précis pour les animaux de 3 à 12 mois. Le score d'attrait est tiré vers le milieu : il sert surtout à comparer des photos du même animal. Le sentiment du texte utilisé à l'entraînement n'est pas calculé dans le navigateur, il est traité comme manquant. Les listes de races et d'États sont raccourcies dans cette démo.",
+  foot:"Réalisé par Dr MVOGO ELOUNDOU Guy Dieudonné pour le hackathon PetFinder.my – AI Fur Good. Données : PetFinder.my (Kaggle)."}
+};
+// English text lives in the HTML; capture it once.
+document.querySelectorAll('[data-i]').forEach(e => T.en[e.dataset.i] = e.textContent);
+const W = { // short strings built by script
+ en:{yes:"Yes",no:"No",unsure:"Not sure",male:"Male",female:"Female",mixedSex:"Mixed (group)",small:"Small",medium:"Medium",large:"Large",xl:"Extra large",short:"Short",mediumF:"Medium",long:"Long",healthy:"Healthy",minor:"Minor injury",serious:"Serious injury",none:"None",
+  mixed:"Mixed breed",dsh:"Domestic short hair",dmh:"Domestic medium hair",dlh:"Domestic long hair",
+  colors:["Black","Brown","Golden","Yellow","Cream","Gray","White"],
+  tagHigh:"High priority",tagMid:"Medium priority",tagLow:"Likely adopted soon",goalNote:(m,c)=>`≈ ${m} month(s) × ${c} MYR`,forName:n=>`Prediction for ${n||'this pet'}`,
+  lv:{photos:"Add 3 more photos",video:"Add a short video",desc:"Write a fuller description (about 80 words)",fee:"Waive the adoption fee",vacc:"Vaccinate",ster:"Sterilise",deworm:"Deworm"},
+  noLever:"No listed change lowers the risk for this profile.",pts:"pts",
+  appeal:"appeal",best:"Best cover",wait:"Analysing…",noIssue:"No common problem detected.",
+  tips:{Blur:"Looks blurry: hold the phone steady and focus on the eyes.",Eyes:"Eyes are hard to see: get down to the pet's eye level.",Face:"Face is not clearly visible: frame the head from the front.",Near:"The pet is far away: move closer so it fills the frame.",Human:"A person is visible: frame the pet alone.",Occlusion:"Something hides the pet (bars, fence): change the angle.",Info:"Text or a logo is on the photo: use one without text.",Collage:"This is a collage: use one clear photo.",dark:"The photo is dark: shoot in daylight, near a window."},
+  flags:{"Subject Focus":"Pet in focus",Eyes:"Eyes visible",Face:"Face visible",Near:"Pet close",Action:"In action",Accessory:"Accessory",Group:"Several pets",Collage:"Collage",Human:"Person visible",Occlusion:"Bars or fence",Info:"Text or logo",Blur:"Blurry"},
+  days:"days",waiting:"waiting risk",raised:(a,g)=>`${a} of ${g} MYR`,give:"Pledge",fail:"Could not load the models. Check your connection and reload."},
+ fr:{yes:"Oui",no:"Non",unsure:"Ne sait pas",male:"Mâle",female:"Femelle",mixedSex:"Mixte (groupe)",small:"Petite",medium:"Moyenne",large:"Grande",xl:"Très grande",short:"Court",mediumF:"Moyen",long:"Long",healthy:"En bonne santé",minor:"Blessure légère",serious:"Blessure grave",none:"Aucune",
+  mixed:"Croisé",dsh:"Européen poil court",dmh:"Européen poil mi-long",dlh:"Européen poil long",
+  colors:["Noir","Marron","Doré","Jaune","Crème","Gris","Blanc"],
+  tagHigh:"Priorité haute",tagMid:"Priorité moyenne",tagLow:"Adoption probable bientôt",goalNote:(m,c)=>`≈ ${m} mois × ${c} MYR`,forName:n=>`Prédiction pour ${n||'cet animal'}`,
+  lv:{photos:"Ajouter 3 photos",video:"Ajouter une courte vidéo",desc:"Écrire une description plus complète (environ 80 mots)",fee:"Supprimer les frais d'adoption",vacc:"Vacciner",ster:"Stériliser",deworm:"Vermifuger"},
+  noLever:"Aucun changement listé ne réduit le risque pour ce profil.",pts:"pts",
+  appeal:"attrait",best:"Meilleure couverture",wait:"Analyse…",noIssue:"Aucun défaut courant détecté.",
+  tips:{Blur:"Photo floue : stabilisez le téléphone et faites la mise au point sur les yeux.",Eyes:"Les yeux se voient mal : placez-vous à hauteur de l'animal.",Face:"Le visage n'est pas bien visible : cadrez la tête de face.",Near:"L'animal est loin : rapprochez-vous pour qu'il remplisse le cadre.",Human:"Une personne est visible : cadrez l'animal seul.",Occlusion:"Quelque chose masque l'animal (barreaux, grillage) : changez d'angle.",Info:"Texte ou logo sur la photo : utilisez une photo sans texte.",Collage:"C'est un collage : préférez une seule photo nette.",dark:"La photo est sombre : prenez-la à la lumière du jour, près d'une fenêtre."},
+  flags:{"Subject Focus":"Animal net",Eyes:"Yeux visibles",Face:"Visage visible",Near:"Animal proche",Action:"En action",Accessory:"Accessoire",Group:"Plusieurs animaux",Collage:"Collage",Human:"Personne visible",Occlusion:"Barreaux, grillage",Info:"Texte ou logo",Blur:"Flou"},
+  days:"jours",waiting:"risque d'attente",raised:(a,g)=>`${a} sur ${g} MYR`,give:"Promettre",fail:"Impossible de charger les modèles. Vérifiez la connexion et rechargez."}
+};
+let lang = 'en';
+try { lang = localStorage.getItem('ff_lang') || (navigator.language || '').startsWith('fr') && 'fr' || 'en'; } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const w = () => W[lang];
+
+// ---------- form options ----------
+const OPTS = {
+  breed: () => [[307, w().mixed], [266, w().dsh], [264, w().dmh], [265, w().dlh]],
+  gender: () => [[1, w().male], [2, w().female], [3, w().mixedSex]],
+  size: () => [[1, w().small], [2, w().medium], [3, w().large], [4, w().xl]],
+  fur: () => [[1, w().short], [2, w().mediumF], [3, w().long]],
+  color1: () => w().colors.map((c, i) => [i + 1, c]),
+  color2: () => [[0, w().none], ...w().colors.map((c, i) => [i + 1, c])],
+  vacc: () => [[1, w().yes], [2, w().no], [3, w().unsure]],
+  deworm: () => [[1, w().yes], [2, w().no], [3, w().unsure]],
+  ster: () => [[1, w().yes], [2, w().no], [3, w().unsure]],
+  health: () => [[1, w().healthy], [2, w().minor], [3, w().serious]],
+  state: () => [[41326, 'Selangor'], [41401, 'Kuala Lumpur'], [41327, 'Pulau Pinang'], [41336, 'Johor'], [41330, 'Perak']],
+};
+const DEFAULTS = {breed: 307, gender: 1, size: 2, fur: 1, color1: 2, color2: 7, vacc: 2, deworm: 1, ster: 2, health: 1, state: 41326};
+function fillSelects() {
+  for (const [id, f] of Object.entries(OPTS)) {
+    const s = $(id), cur = s.value || DEFAULTS[id];
+    s.innerHTML = f().map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+    s.value = cur;
+  }
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(e => { const t = T[lang][e.dataset.i]; if (t) e.textContent = t; });
+  $('lang').textContent = lang === 'en' ? 'FR' : 'EN';
+  fillSelects(); update(); renderFeed(); renderFlags(); rerenderPhotos();
+}
+
+// ---------- features (same order and rules as the training notebook) ----------
+let species = 1;
+function profile() {
+  const n = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; };
+  return {Type: species, Age: n('age'), Breed1: n('breed'), Breed2: 0, Gender: n('gender'), Color1: n('color1'), Color2: n('color2'), Color3: 0,
+    MaturitySize: n('size'), FurLength: n('fur'), Vaccinated: n('vacc'), Dewormed: n('deworm'), Sterilized: n('ster'), Health: n('health'),
+    Quantity: n('qty'), Fee: n('fee'), State: n('state'), VideoAmt: n('videos'), PhotoAmt: n('photos'),
+    name: $('name').value.trim(), desc: $('desc').value, rescuer: n('rescuer')};
+}
+function features(p) {
+  const words = p.desc.trim() ? p.desc.trim().split(/\s+/).length : 0;
+  const f = {...p, is_mixed_breed: (p.Breed1 === 307 || p.Breed2 > 0) ? 1 : 0, has_name: p.name ? 1 : 0,
+    desc_len: p.desc.length, desc_words: words, age_years: p.Age / 12, fee_free: p.Fee === 0 ? 1 : 0, photo_none: p.PhotoAmt === 0 ? 1 : 0,
+    sent_score: NaN, sent_mag: NaN, sent_n: NaN, rescuer_count: p.rescuer};
+  return M.featureList.map(k => f[k]);
+}
+function costFor(type) { const v = parseFloat($(type === 1 ? 'costDog' : 'costCat').value); return Number.isFinite(v) ? v : 0; }
+function score(p) {
+  const x = features(p);
+  const days = FF.predict(M.aft, x), risk = FF.predict(M.clf, x);
+  const months = Math.max(0.5, Math.min(days, 365) / 30.44);
+  return {days, risk, months, goal: Math.round(months * costFor(p.Type) / 10) * 10};
+}
+
+// ---------- shelter view ----------
+const M = {};
+function update() {
+  if (!M.aft) return;
+  const p = profile(), r = score(p);
+  $('rTitle').textContent = w().forName(p.name);
+  $('rDays').textContent = Math.round(Math.min(r.days, 365)) + (r.days > 365 ? '+' : '');
+  $('rRisk').textContent = Math.round(r.risk * 100) + '%';
+  $('rGoal').textContent = r.goal + ' MYR';
+  $('rMark').style.left = (r.risk * 100).toFixed(1) + '%';
+  const tag = r.risk >= 0.4 ? ['tagHigh', '#a61b0e', '#fff'] : r.risk >= 0.2 ? ['tagMid', '#f26b21', '#1d1206'] : ['tagLow', '#2b6cb0', '#fff'];
+  const t = $('rTag'); t.textContent = w()[tag[0]]; t.style.background = tag[1]; t.style.color = tag[2];
+  $('rGoalNote').textContent = w().goalNote(r.months.toFixed(1), costFor(p.Type));
+  const base = r.risk, L = w().lv, out = [];
+  const tryLever = (key, ok, change) => { if (!ok) return; const q = {...p}; change(q); const d = score(q).risk - base; if (d < -0.005) out.push([key, d]); };
+  tryLever('photos', true, q => q.PhotoAmt = p.PhotoAmt + 3);
+  tryLever('video', p.VideoAmt === 0, q => q.VideoAmt = 1);
+  tryLever('desc', p.desc.trim().split(/\s+/).length < 60, q => q.desc = p.desc + ' ' + 'friendly calm healthy playful loves people and other pets '.repeat(8));
+  tryLever('fee', p.Fee > 0, q => q.Fee = 0);
+  tryLever('vacc', p.Vaccinated !== 1, q => q.Vaccinated = 1);
+  tryLever('ster', p.Sterilized !== 1, q => q.Sterilized = 1);
+  tryLever('deworm', p.Dewormed !== 1, q => q.Dewormed = 1);
+  out.sort((a, b) => a[1] - b[1]);
+  $('levers').innerHTML = out.length ? out.map(([k, d]) => `<li><span>${esc(L[k])}</span><span class="d">${Math.round(d * 100)} ${w().pts}</span></li>`).join('')
+    : `<li><span>${esc(w().noLever)}</span></li>`;
+}
+$('pet').addEventListener('input', update);
+$('pet').addEventListener('submit', e => e.preventDefault());
+$('species').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  species = +b.dataset.v;
+  $('species').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  update();
+});
+$('costDog').addEventListener('input', () => { update(); renderFeed(); });
+$('costCat').addEventListener('input', () => { update(); renderFeed(); });
+
+// ---------- photo coach ----------
+let session = null; const photos = [];
+async function embed(img) {
+  const c = document.createElement('canvas'); c.width = c.height = 224;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 224, 224);
+  const d = x.getImageData(0, 0, 224, 224).data, N = 224 * 224, a = new Float32Array(3 * N);
+  const mean = [0.485, 0.456, 0.406], sd = [0.229, 0.224, 0.225];
+  for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) a[k * N + i] = (d[i * 4 + k] / 255 - mean[k]) / sd[k];
+  const out = await session.run({image: new ort.Tensor('float32', a, [1, 3, 224, 224])});
+  return Array.from(out.embedding.data);
+}
+function imgStats(img) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0, 256, 256);
+  const d = x.getImageData(0, 0, 256, 256).data, g = new Float32Array(65536);
+  for (let i = 0; i < 65536; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  const meanStd = arr => { let s = 0, q = 0; for (const v of arr) { s += v; q += v * v; } const m = s / arr.length; return [m, Math.sqrt(Math.max(0, q / arr.length - m * m))]; };
+  const [m, s] = meanStd(g), lap = [];
+  for (let r = 1; r < 255; r++) for (let k = 1; k < 255; k++) { const i = r * 256 + k; lap.push(Math.abs(4 * g[i] - g[i - 256] - g[i + 256] - g[i - 1] - g[i + 1])); }
+  const [, ls] = meanStd(lap);
+  return [m / 255, s / 255, ls * ls / 1000, img.naturalWidth / img.naturalHeight];
+}
+function coach(e, s) {
+  const C = M.coach, z = e.map((v, i) => (v - C.embedding_mean[i]) / C.embedding_std[i]);
+  const zs = z.concat(s.map((v, i) => (v - C.stats_mean[i]) / C.stats_std[i]));
+  let sc = C.score.intercept; zs.forEach((v, i) => sc += v * C.score.coef[i]);
+  const probs = {};
+  for (const [k, f] of Object.entries(C.flags)) { let m = f.intercept; z.forEach((v, i) => m += v * f.coef[i]); probs[k] = 1 / (1 + Math.exp(-m)); }
+  return {score: Math.max(1, Math.min(100, sc)), probs, dark: s[0] < C.thresholds.brightness_low};
+}
+function tipsFor(r) {
+  const out = [];
+  for (const [k, v] of Object.entries(M.coach.tips)) {
+    const p = r.probs[k]; if (p === undefined) continue;
+    if ((v.when === 'high' && p > 0.5) || (v.when === 'low' && p < 0.5)) out.push([Math.abs(p - 0.5), w().tips[k]]);
+  }
+  if (r.dark) out.push([0.6, w().tips.dark]);
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 3).map(t => t[1]);
+}
+function rerenderPhotos() {
+  const done = photos.filter(p => p.r), best = done.length > 1 ? done.reduce((a, b) => a.r.score >= b.r.score ? a : b) : null;
+  $('photosOut').innerHTML = photos.map(p => {
+    if (!p.r) return `<div class="ph"><img src="${p.url}" alt=""><div>${esc(w().wait)}</div></div>`;
+    const t = tipsFor(p.r);
+    return `<div class="ph${p === best ? ' best' : ''}"><img src="${p.url}" alt=""><div><b>${Math.round(p.r.score)}</b> <span class="small">/ 100 ${esc(w().appeal)}</span>${p === best ? `<span class="badge">${esc(w().best)}</span>` : ''}
+      <ul>${(t.length ? t : [w().noIssue]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  }).join('');
+}
+async function addFiles(list) {
+  for (const f of list) {
+    if (!f.type.startsWith('image/')) continue;
+    const p = {url: URL.createObjectURL(f)}; photos.push(p); rerenderPhotos();
+    const img = new Image(); img.src = p.url; await img.decode();
+    try { p.r = coach(await embed(img), imgStats(img)); } catch (e) { console.error(e); p.r = null; photos.splice(photos.indexOf(p), 1); }
+    rerenderPhotos();
+  }
+  $('photos').value = Math.max(+$('photos').value || 0, photos.filter(p => p.r).length); update();
+}
+$('pickBtn').addEventListener('click', () => $('files').click());
+$('files').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); });
+
+// ---------- donor view ----------
+const SAMPLE = [ // invented sample profiles for the demo
+  {name: 'Bobo', Type: 1, Age: 48, Breed1: 307, Gender: 1, MaturitySize: 3, FurLength: 1, Color1: 1, Color2: 0, Vaccinated: 1, Dewormed: 1, Sterilized: 1, Health: 1, Fee: 0, PhotoAmt: 1, VideoAmt: 0, State: 41326, rescuer: 40, desc: 'Big calm dog, a bit shy.'},
+  {name: 'Kiki', Type: 2, Age: 2, Breed1: 266, Gender: 2, MaturitySize: 1, FurLength: 1, Color1: 5, Color2: 7, Vaccinated: 2, Dewormed: 1, Sterilized: 2, Health: 1, Fee: 0, PhotoAmt: 4, VideoAmt: 0, State: 41401, rescuer: 2, desc: 'Playful kitten who loves to chase strings and sleep on laps. Litter trained and very curious about everything around her.'},
+  {name: 'Rusty', Type: 1, Age: 18, Breed1: 307, Gender: 1, MaturitySize: 2, FurLength: 2, Color1: 2, Color2: 3, Vaccinated: 2, Dewormed: 2, Sterilized: 2, Health: 2, Fee: 50, PhotoAmt: 0, VideoAmt: 0, State: 41336, rescuer: 12, desc: 'Rescued from the road with a small leg injury.'},
+  {name: 'Luna', Type: 2, Age: 30, Breed1: 264, Gender: 2, MaturitySize: 2, FurLength: 2, Color1: 6, Color2: 0, Vaccinated: 1, Dewormed: 1, Sterilized: 1, Health: 1, Fee: 0, PhotoAmt: 2, VideoAmt: 0, State: 41327, rescuer: 6, desc: 'Quiet indoor cat, good with children.'},
+  {name: 'Tiger', Type: 2, Age: 72, Breed1: 266, Gender: 1, MaturitySize: 2, FurLength: 1, Color1: 3, Color2: 7, Vaccinated: 3, Dewormed: 3, Sterilized: 1, Health: 1, Fee: 0, PhotoAmt: 1, VideoAmt: 0, State: 41330, rescuer: 25, desc: 'Senior cat looking for a calm home.'},
+  {name: 'Coco', Type: 1, Age: 3, Breed1: 307, Gender: 2, MaturitySize: 2, FurLength: 1, Color1: 7, Color2: 2, Vaccinated: 1, Dewormed: 1, Sterilized: 2, Health: 1, Fee: 0, PhotoAmt: 6, VideoAmt: 1, State: 41401, rescuer: 3, desc: 'Happy puppy with lots of energy, already knows sit and loves car rides. Vaccinated and dewormed, ready for a loving family.'},
+].map(p => ({Breed2: 0, Color3: 0, Quantity: 1, ...p}));
+let pledges = {};
+try { pledges = JSON.parse(localStorage.getItem('ff_pledges') || '{}'); } catch (e) {}
+function renderFeed() {
+  if (!M.aft) return;
+  const rows = SAMPLE.map(p => ({p, r: score(p)})).sort((a, b) => b.r.risk - a.r.risk);
+  let raised = 0, funded = 0;
+  $('feed').innerHTML = rows.map(({p, r}) => {
+    const got = Math.min(pledges[p.name] || 0, r.goal); raised += got; if (got >= r.goal) funded++;
+    const sp = p.Type === 1 ? T[lang].dog || 'Dog' : T[lang].cat || 'Cat';
+    return `<article class="pet"><h3>${esc(p.name)}</h3><span class="small">${esc(sp)} · ${p.Age} ${lang === 'fr' ? 'mois' : 'months'}</span>
+      <div><b style="font-size:22px">${Math.round(r.risk * 100)}%</b> <span class="small">${esc(w().waiting)}</span> · <b>${Math.round(Math.min(r.days, 365))}</b> <span class="small">${esc(w().days)}</span></div>
+      <div class="bar"><i style="width:${(100 * got / Math.max(r.goal, 1)).toFixed(0)}%"></i></div>
+      <span class="small">${esc(w().raised(got, r.goal))}</span>
+      <div class="give">${[10, 25, 50].map(v => `<button type="button" data-n="${esc(p.name)}" data-v="${v}">${esc(w().give)} ${v}</button>`).join('')}</div></article>`;
+  }).join('');
+  $('sRaised').textContent = raised; $('sFunded').textContent = funded;
+}
+$('feed').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  pledges[b.dataset.n] = (pledges[b.dataset.n] || 0) + +b.dataset.v;
+  try { localStorage.setItem('ff_pledges', JSON.stringify(pledges)); } catch (err) {}
+  renderFeed();
+});
+
+// ---------- method view ----------
+function renderFlags() {
+  if (!M.coach) return;
+  const f = Object.entries(M.coach.flags).filter(([, v]) => v.cv_auc).sort((a, b) => b[1].cv_auc - a[1].cv_auc);
+  $('flagRows').innerHTML = f.map(([k, v]) => `<div><span>${esc(w().flags[k] || k)}</span><span class="b"><i style="width:${(Math.max(0, v.cv_auc - 0.5) * 200).toFixed(0)}%"></i></span><b>${v.cv_auc.toFixed(2)}</b></div>`).join('')
+    + `<p class="small">AUC − 0.5, ${lang === 'fr' ? 'validation croisée 5 plis' : '5-fold cross-validation'}</p>`;
+}
+
+// ---------- routing, language, loading ----------
+function route() {
+  const v = ['shelter', 'donate', 'method'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'shelter';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
+  scrollTo(0, 0);
+  document.querySelectorAll('nav a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('hashchange', route);
+$('lang').addEventListener('click', () => { lang = lang === 'en' ? 'fr' : 'en'; try { localStorage.setItem('ff_lang', lang); } catch (e) {} applyLang(); });
+
+async function getJSON(url, part) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url);
+  const reader = r.body.getReader(), chunks = []; let n = 0;
+  for (;;) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); n += value.length; part(n); }
+  return JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+}
+async function boot() {
+  route(); fillSelects(); applyLang();
+  const got = {}; const show = () => { const mb = Object.values(got).reduce((a, b) => a + b, 0) / 1e6; $('loadPct').textContent = mb.toFixed(1) + ' MB'; };
+  try {
+    const [aft, clf, fl, coachM] = await Promise.all([
+      getJSON('models/stay_aft_model.json', n => { got.a = n; show(); }),
+      getJSON('models/long_stay_clf.json', n => { got.b = n; show(); }),
+      getJSON('models/feature_list.json', () => {}),
+      getJSON('models/photo_coach_model.json', n => { got.c = n; show(); })]);
+    M.aft = FF.loadXgb(aft); M.clf = FF.loadXgb(clf); M.featureList = fl; M.coach = coachM;
+    update(); renderFeed(); renderFlags();
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
+    const enc = await getJSON('models/mobilenet_v3_small_features.onnx.json', n => { got.d = n; show(); });
+    const bin = Uint8Array.from(atob(enc.data), c => c.charCodeAt(0));
+    session = await ort.InferenceSession.create(bin);
+    $('loading').hidden = true;
+  } catch (e) { console.error(e); $('loading').textContent = w().fail; }
+}
+boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#pet input,#pet textarea,#pet select,#costDog,#costCat').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
