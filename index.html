@@ -209,7 +209,7 @@ textarea{min-height:92px;resize:vertical;width:100%}
     </section>
     <section class="card">
       <h3 data-i="m2">2. Photo coach</h3>
-      <p data-i="m2t">9,912 photos from the PetFinder.my Pawpularity contest. A small pretrained network (MobileNetV3-Small, 3.7 MB) turns each photo into a vector; linear models predict the appeal score and 12 composition flags. It runs on the device with ONNX Runtime Web.</p>
+      <p data-i="m2t">9,912 photos from the PetFinder.my Pawpularity contest. A small pretrained network (MobileNetV3-Small, 3.7 MB) turns each photo into a vector; linear models predict the appeal score and 12 composition flags. The photo score shown is the appeal score minus 8 points per problem detected, because the problem detectors are more reliable than the appeal score. It runs on the device with ONNX Runtime Web.</p>
       <div class="rows" id="flagRows"></div>
     </section>
     <section class="card">
@@ -252,7 +252,7 @@ const T = {
   mTitle:"Comment fonctionne FurEver Fund",mText:"Deux petits modèles, entraînés sur les données publiques de PetFinder.my, tournent entièrement dans le navigateur du visiteur. L'hébergement est une page statique : le coût reste quasi nul, quel que soit le trafic.",
   k1:"AUC, risque de long séjour (groupé par sauveteur)",k2:"C-index, délai d'adoption",k3:"Kappa quadratique, 5 classes",k4:"RMSE du score photo (référence 20,6)",
   m1:"1. Modèle de séjour",m1t:"14 993 fiches PetFinder.my. La vitesse d'adoption n'est connue que sous forme d'intervalle (adopté entre J8 et J30, ou pas adopté à J100) : le modèle principal est un modèle de survie XGBoost à censure par intervalle. Un second modèle XGBoost estime le risque d'attendre encore à J100. La validation utilise 5 plis groupés par sauveteur. Les risques sont bien calibrés : quand il annonce 42 %, environ 41 % de ces animaux attendaient encore.",
-  m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Il tourne sur l'appareil avec ONNX Runtime Web.",
+  m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Le score affiché est le score d'attrait moins 8 points par défaut détecté, car les détecteurs de défauts sont plus fiables que le score d'attrait. Il tourne sur l'appareil avec ONNX Runtime Web.",
   m3:"3. Objectif de parrainage",m3t:"Objectif = mois prévus au refuge (au moins un demi-mois, au plus 12) × coût mensuel des soins selon l'espèce. Les coûts par défaut sont provisoires et doivent être remplacés par les chiffres réels de chaque refuge.",costDog:"Soins mensuels, chien (MYR)",costCat:"Soins mensuels, chat (MYR)",
   m4:"4. Coût d'exploitation",m4t:"Pas de serveur ni d'API payante. Une première visite télécharge environ 20 Mo (modèles et moteur ONNX), ensuite mis en cache. Sur un hébergeur statique gratuit comme Cloudflare Pages, 1 000 utilisateurs représentent environ 20 Go de bande passante et 0 USD. Des frais de paiement s'appliqueraient une fois de vrais dons connectés.",
   m5:"5. Limites",m5t:"Le modèle est le moins précis pour les animaux de 3 à 12 mois. Le score d'attrait est tiré vers le milieu : il sert surtout à comparer des photos du même animal. Le sentiment du texte utilisé à l'entraînement n'est pas calculé dans le navigateur, il est traité comme manquant. Les listes de races et d'États sont raccourcies dans cette démo.",
@@ -267,7 +267,7 @@ const W = { // short strings built by script
   tagHigh:"High priority",tagMid:"Medium priority",tagLow:"Likely adopted soon",goalNote:(m,c)=>`≈ ${m} month(s) × ${c} MYR`,forName:n=>`Prediction for ${n||'this pet'}`,
   lv:{photos:"Add 3 more photos",video:"Add a short video",desc:"Write a fuller description (about 80 words)",fee:"Waive the adoption fee",vacc:"Vaccinate",ster:"Sterilise",deworm:"Deworm"},
   noLever:"No listed change lowers the risk for this profile.",pts:"pts",
-  appeal:"appeal",best:"Best cover",wait:"Analysing…",noIssue:"No common problem detected.",
+  appeal:"photo score",best:"Best cover",wait:"Analysing…",noIssue:"No common problem detected.",
   tips:{Blur:"Looks blurry: hold the phone steady and focus on the eyes.",Eyes:"Eyes are hard to see: get down to the pet's eye level.",Face:"Face is not clearly visible: frame the head from the front.",Near:"The pet is far away: move closer so it fills the frame.",Human:"A person is visible: frame the pet alone.",Occlusion:"Something hides the pet (bars, fence): change the angle.",Info:"Text or a logo is on the photo: use one without text.",Collage:"This is a collage: use one clear photo.",dark:"The photo is dark: shoot in daylight, near a window."},
   flags:{"Subject Focus":"Pet in focus",Eyes:"Eyes visible",Face:"Face visible",Near:"Pet close",Action:"In action",Accessory:"Accessory",Group:"Several pets",Collage:"Collage",Human:"Person visible",Occlusion:"Bars or fence",Info:"Text or logo",Blur:"Blurry"},
   days:"days",waiting:"waiting risk",raised:(a,g)=>`${a} of ${g} MYR`,give:"Pledge",fail:"Could not load the models. Check your connection and reload."},
@@ -277,7 +277,7 @@ const W = { // short strings built by script
   tagHigh:"Priorité haute",tagMid:"Priorité moyenne",tagLow:"Adoption probable bientôt",goalNote:(m,c)=>`≈ ${m} mois × ${c} MYR`,forName:n=>`Prédiction pour ${n||'cet animal'}`,
   lv:{photos:"Ajouter 3 photos",video:"Ajouter une courte vidéo",desc:"Écrire une description plus complète (environ 80 mots)",fee:"Supprimer les frais d'adoption",vacc:"Vacciner",ster:"Stériliser",deworm:"Vermifuger"},
   noLever:"Aucun changement listé ne réduit le risque pour ce profil.",pts:"pts",
-  appeal:"attrait",best:"Meilleure couverture",wait:"Analyse…",noIssue:"Aucun défaut courant détecté.",
+  appeal:"score photo",best:"Meilleure couverture",wait:"Analyse…",noIssue:"Aucun défaut courant détecté.",
   tips:{Blur:"Photo floue : stabilisez le téléphone et faites la mise au point sur les yeux.",Eyes:"Les yeux se voient mal : placez-vous à hauteur de l'animal.",Face:"Le visage n'est pas bien visible : cadrez la tête de face.",Near:"L'animal est loin : rapprochez-vous pour qu'il remplisse le cadre.",Human:"Une personne est visible : cadrez l'animal seul.",Occlusion:"Quelque chose masque l'animal (barreaux, grillage) : changez d'angle.",Info:"Texte ou logo sur la photo : utilisez une photo sans texte.",Collage:"C'est un collage : préférez une seule photo nette.",dark:"La photo est sombre : prenez-la à la lumière du jour, près d'une fenêtre."},
   flags:{"Subject Focus":"Animal net",Eyes:"Yeux visibles",Face:"Visage visible",Near:"Animal proche",Action:"En action",Accessory:"Accessoire",Group:"Plusieurs animaux",Collage:"Collage",Human:"Personne visible",Occlusion:"Barreaux, grillage",Info:"Texte ou logo",Blur:"Flou"},
   days:"jours",waiting:"risque d'attente",raised:(a,g)=>`${a} sur ${g} MYR`,give:"Promettre",fail:"Impossible de charger les modèles. Vérifiez la connexion et rechargez."}
@@ -417,12 +417,14 @@ function tipsFor(r) {
   if (r.dark) out.push([0.6, w().tips.dark]);
   return out.sort((a, b) => b[0] - a[0]).slice(0, 3).map(t => t[1]);
 }
+// Photo score = appeal score minus 8 points per problem detected (the flag detectors are the more reliable signal).
+const quality = r => Math.max(1, r.score - 8 * tipsFor(r).length);
 function rerenderPhotos() {
-  const done = photos.filter(p => p.r), best = done.length > 1 ? done.reduce((a, b) => a.r.score >= b.r.score ? a : b) : null;
+  const done = photos.filter(p => p.r), best = done.length > 1 ? done.reduce((a, b) => quality(a.r) >= quality(b.r) ? a : b) : null;
   $('photosOut').innerHTML = photos.map(p => {
     if (!p.r) return `<div class="ph"><img src="${p.url}" alt=""><div>${esc(w().wait)}</div></div>`;
     const t = tipsFor(p.r);
-    return `<div class="ph${p === best ? ' best' : ''}"><img src="${p.url}" alt=""><div><b>${Math.round(p.r.score)}</b> <span class="small">/ 100 ${esc(w().appeal)}</span>${p === best ? `<span class="badge">${esc(w().best)}</span>` : ''}
+    return `<div class="ph${p === best ? ' best' : ''}"><img src="${p.url}" alt=""><div><b>${Math.round(quality(p.r))}</b> <span class="small">/ 100 ${esc(w().appeal)}</span>${p === best ? `<span class="badge">${esc(w().best)}</span>` : ''}
       <ul>${(t.length ? t : [w().noIssue]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
   }).join('');
 }
