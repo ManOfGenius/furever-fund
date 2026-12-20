@@ -125,6 +125,14 @@ textarea{min-height:92px;resize:vertical;width:100%}
         <p class="small" data-i="leversNote">Change in the model's risk if you update the listing. These are associations learned from past listings, not guarantees.</p>
         <ul class="levers" id="levers"></ul>
       </section>
+      <section class="card">
+        <h3 data-i="pubTitle">Publish for sponsorship</h3>
+        <p class="small" data-i="pubNote">Adds this pet and its goal to the donor feed, in a shared online database.</p>
+        <label><span data-i="fShelter">Shelter name</span><input id="shelterName" maxlength="80" autocomplete="organization"></label>
+        <p style="margin:12px 0 0"><button class="pick" type="button" id="pubBtn" data-i="pubBtn">Publish to donors</button></p>
+        <p class="small" id="pubMsg" role="status"></p>
+        <div id="myPets"></div>
+      </section>
     </div>
   </div>
 </div>
@@ -174,8 +182,8 @@ textarea{min-height:92px;resize:vertical;width:100%}
   <section class="hero">
     <h1 data-i="donTitle">Sponsor a pet who is likely to wait</h1>
     <p data-i="donText">Pets are ranked by how likely they are to still be in the shelter after 100 days. Each goal covers food and care until the predicted adoption date.</p>
-    <p class="small" data-i="donSample">Sample profiles for this demo. Pledges are simulated and stay in your browser: no payment is taken.</p>
-    <div class="sum"><div><b id="sRaised">0</b><span class="small" data-i="sRaised">pledged in this demo (MYR)</span></div><div><b id="sFunded">0</b><span class="small" data-i="sFunded">pets fully funded</span></div></div>
+    <p class="small" data-i="donSample">Shared online database: every visitor sees the same pets and pledges. A pledge records a promise; no payment is taken in this demo. Pets from the sample shelter are invented.</p>
+    <div class="sum"><div><b id="sRaised">0</b><span class="small" data-i="sRaised">pledged so far (MYR)</span></div><div><b id="sFunded">0</b><span class="small" data-i="sFunded">pets fully funded</span></div></div>
   </section>
   <div class="feed" id="feed"></div>
 </div>
@@ -214,10 +222,11 @@ textarea{min-height:92px;resize:vertical;width:100%}
     </section>
     <section class="card">
       <h3 data-i="m3">3. Sponsorship goal</h3>
-      <p data-i="m3t">Goal = predicted months in the shelter (at least half a month, at most 12) × monthly care cost for the species. The default costs below are placeholders to be replaced by each shelter's real figures.</p>
+      <p data-i="m3t">Goal = predicted months in the shelter (at least half a month, at most 12) × monthly sponsorship rate for the species. Defaults are the rates SPCA Kota Kinabalu (Sabah) asks donors for in December 2025: RM 120 a month for a dog and RM 80 for a cat. Each shelter can set its own.</p>
+      <p class="small"><a href="https://newswav.com/article/urgent-spca-plea-to-help-sponsor-strays-A2512_NJEaZX">Source: SPCA Kota Kinabalu sponsorship appeal, 18 Dec 2025</a></p>
       <div class="cfg">
-        <label><span data-i="costDog">Monthly care, dog (MYR)</span><input id="costDog" type="number" min="0" value="150"></label>
-        <label><span data-i="costCat">Monthly care, cat (MYR)</span><input id="costCat" type="number" min="0" value="100"></label>
+        <label><span data-i="costDog">Monthly care, dog (MYR)</span><input id="costDog" type="number" min="0" value="120"></label>
+        <label><span data-i="costCat">Monthly care, cat (MYR)</span><input id="costCat" type="number" min="0" value="80"></label>
       </div>
     </section>
     <section class="card">
@@ -248,12 +257,12 @@ const T = {
   rDays:"jours d'attente prévus",rRisk:"risque d'attendre encore à J100",rGoal:"objectif de parrainage",low:"Risque faible",high:"Risque élevé",
   leversTitle:"Ce qui pourrait raccourcir l'attente",leversNote:"Variation du risque prédit si vous modifiez la fiche. Ce sont des associations apprises sur des fiches passées, pas des garanties.",
   coachTitle:"Coach photo",coachText:"Les fiches sans photo sont celles qui attendent le plus souvent encore à J100. Ajoutez une ou plusieurs photos : le coach note l'attrait de chacune, signale les défauts courants et choisit la meilleure photo de couverture. Les photos sont analysées sur votre appareil et jamais envoyées.",pick:"Choisir des photos",dropHint:"ou déposez-les ici",
-  donTitle:"Parrainez un animal qui risque d'attendre",donText:"Les animaux sont classés selon leur risque d'être encore au refuge après 100 jours. Chaque objectif couvre la nourriture et les soins jusqu'à la date d'adoption prévue.",donSample:"Profils d'exemple pour cette démo. Les promesses de don sont simulées et restent dans votre navigateur : aucun paiement n'est effectué.",sRaised:"promis dans cette démo (MYR)",sFunded:"animaux entièrement financés",
+  donTitle:"Parrainez un animal qui risque d'attendre",donText:"Les animaux sont classés selon leur risque d'être encore au refuge après 100 jours. Chaque objectif couvre la nourriture et les soins jusqu'à la date d'adoption prévue.",donSample:"Base de données partagée en ligne : tous les visiteurs voient les mêmes animaux et les mêmes promesses. Une promesse enregistre un engagement ; aucun paiement n'est effectué dans cette démo. Les animaux du refuge d'exemple sont inventés.",sRaised:"promis à ce jour (MYR)",pubTitle:"Publier pour le parrainage",pubNote:"Ajoute cet animal et son objectif au fil des donateurs, dans une base de données partagée en ligne.",fShelter:"Nom du refuge",pubBtn:"Publier pour les donateurs",sFunded:"animaux entièrement financés",
   mTitle:"Comment fonctionne FurEver Fund",mText:"Deux petits modèles, entraînés sur les données publiques de PetFinder.my, tournent entièrement dans le navigateur du visiteur. L'hébergement est une page statique : le coût reste quasi nul, quel que soit le trafic.",
   k1:"AUC, risque de long séjour (groupé par sauveteur)",k2:"C-index, délai d'adoption",k3:"Kappa quadratique, 5 classes",k4:"RMSE du score photo (référence 20,6)",
   m1:"1. Modèle de séjour",m1t:"14 993 fiches PetFinder.my. La vitesse d'adoption n'est connue que sous forme d'intervalle (adopté entre J8 et J30, ou pas adopté à J100) : le modèle principal est un modèle de survie XGBoost à censure par intervalle. Un second modèle XGBoost estime le risque d'attendre encore à J100. La validation utilise 5 plis groupés par sauveteur. Les risques sont bien calibrés : quand il annonce 42 %, environ 41 % de ces animaux attendaient encore.",
   m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Vérifié sur 14 652 fiches réelles, le score d'attrait de la première photo prédit le long séjour (AUC 0,60), même à âge, espèce et nombre de photos égaux. Les détecteurs de défauts ne prédisent pas l'adoption : les conseils sont des conseils de photographie, et le score affiché est le score d'attrait seul. Il tourne sur l'appareil avec ONNX Runtime Web.",
-  m3:"3. Objectif de parrainage",m3t:"Objectif = mois prévus au refuge (au moins un demi-mois, au plus 12) × coût mensuel des soins selon l'espèce. Les coûts par défaut sont provisoires et doivent être remplacés par les chiffres réels de chaque refuge.",costDog:"Soins mensuels, chien (MYR)",costCat:"Soins mensuels, chat (MYR)",
+  m3:"3. Objectif de parrainage",m3t:"Objectif = mois prévus au refuge (au moins un demi-mois, au plus 12) × tarif mensuel de parrainage selon l'espèce. Par défaut, les tarifs demandés aux donateurs par la SPCA de Kota Kinabalu (Sabah) en décembre 2025 : 120 RM par mois pour un chien, 80 RM pour un chat. Chaque refuge peut fixer les siens.",costDog:"Soins mensuels, chien (MYR)",costCat:"Soins mensuels, chat (MYR)",
   m4:"4. Coût d'exploitation",m4t:"Pas de serveur ni d'API payante. Une première visite télécharge environ 20 Mo (modèles et moteur ONNX), ensuite mis en cache. Sur un hébergeur statique gratuit comme Cloudflare Pages, 1 000 utilisateurs représentent environ 20 Go de bande passante et 0 USD. Des frais de paiement s'appliqueraient une fois de vrais dons connectés.",
   m5:"5. Limites",m5t:"Le modèle est le moins précis pour les animaux de 3 à 12 mois. Le score d'attrait est tiré vers le milieu : il sert surtout à comparer des photos du même animal. Le modèle déployé n'utilise pas le sentiment de la description, que le navigateur ne peut pas calculer ; s'en passer coûte peu de précision.",
   foot:"Réalisé par Dr MVOGO ELOUNDOU Guy Dieudonné pour le hackathon PetFinder.my – AI Fur Good. Données : PetFinder.my (Kaggle)."}
@@ -270,6 +279,7 @@ const W = { // short strings built by script
   appeal:"photo score",best:"Best cover",wait:"Analysing…",noIssue:"No common problem detected.",
   tips:{Blur:"Looks blurry: hold the phone steady and focus on the eyes.",Eyes:"Eyes are hard to see: get down to the pet's eye level.",Face:"Face is not clearly visible: frame the head from the front.",Near:"The pet is far away: move closer so it fills the frame.",Human:"A person is visible: frame the pet alone.",Occlusion:"Something hides the pet (bars, fence): change the angle.",Info:"Text or a logo is on the photo: use one without text.",Collage:"This is a collage: use one clear photo.",dark:"The photo is dark: shoot in daylight, near a window."},
   flags:{"Subject Focus":"Pet in focus",Eyes:"Eyes visible",Face:"Face visible",Near:"Pet close",Action:"In action",Accessory:"Accessory",Group:"Several pets",Collage:"Collage",Human:"Person visible",Occlusion:"Bars or fence",Info:"Text or logo",Blur:"Blurry"},
+  pubOk:n=>`${n} is now in the donor feed.`,pubFail:"Could not reach the database. Check your connection and try again.",needShelter:"Enter your shelter's name first.",myPets:"Published by your shelter",offline:"Offline mode: sample pets and pledges stay in your browser.",sample:"sample",
   days:"days",waiting:"waiting risk",raised:(a,g)=>`${a} of ${g} MYR`,give:"Pledge",fail:"Could not load the models. Check your connection and reload."},
  fr:{yes:"Oui",no:"Non",unsure:"Ne sait pas",male:"Mâle",female:"Femelle",mixedSex:"Mixte (groupe)",small:"Petite",medium:"Moyenne",large:"Grande",xl:"Très grande",short:"Court",mediumF:"Moyen",long:"Long",healthy:"En bonne santé",minor:"Blessure légère",serious:"Blessure grave",none:"Aucune",
   mixed:"Croisé",dsh:"Européen poil court",dmh:"Européen poil mi-long",dlh:"Européen poil long",
@@ -280,6 +290,7 @@ const W = { // short strings built by script
   appeal:"score photo",best:"Meilleure couverture",wait:"Analyse…",noIssue:"Aucun défaut courant détecté.",
   tips:{Blur:"Photo floue : stabilisez le téléphone et faites la mise au point sur les yeux.",Eyes:"Les yeux se voient mal : placez-vous à hauteur de l'animal.",Face:"Le visage n'est pas bien visible : cadrez la tête de face.",Near:"L'animal est loin : rapprochez-vous pour qu'il remplisse le cadre.",Human:"Une personne est visible : cadrez l'animal seul.",Occlusion:"Quelque chose masque l'animal (barreaux, grillage) : changez d'angle.",Info:"Texte ou logo sur la photo : utilisez une photo sans texte.",Collage:"C'est un collage : préférez une seule photo nette.",dark:"La photo est sombre : prenez-la à la lumière du jour, près d'une fenêtre."},
   flags:{"Subject Focus":"Animal net",Eyes:"Yeux visibles",Face:"Visage visible",Near:"Animal proche",Action:"En action",Accessory:"Accessoire",Group:"Plusieurs animaux",Collage:"Collage",Human:"Personne visible",Occlusion:"Barreaux, grillage",Info:"Texte ou logo",Blur:"Flou"},
+  pubOk:n=>`${n} est maintenant dans le fil des donateurs.`,pubFail:"Impossible de joindre la base de données. Vérifiez la connexion et réessayez.",needShelter:"Indiquez d'abord le nom de votre refuge.",myPets:"Publiés par votre refuge",offline:"Mode hors ligne : les animaux d'exemple et les promesses restent dans votre navigateur.",sample:"exemple",
   days:"jours",waiting:"risque d'attente",raised:(a,g)=>`${a} sur ${g} MYR`,give:"Promettre",fail:"Impossible de charger les modèles. Vérifiez la connexion et rechargez."}
 };
 let lang = 'en';
@@ -316,7 +327,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(e => { const t = T[lang][e.dataset.i]; if (t) e.textContent = t; });
   $('lang').textContent = lang === 'en' ? 'FR' : 'EN';
-  fillSelects(); update(); renderFeed(); renderFlags(); rerenderPhotos();
+  fillSelects(); update(); renderFeed(); renderMyPets(); renderFlags(); rerenderPhotos();
 }
 
 // ---------- features (same order and rules as the training notebook) ----------
@@ -457,29 +468,86 @@ const SAMPLE = [ // invented sample profiles for the demo
   {name: 'Tiger', Type: 2, Age: 72, Breed1: 266, Gender: 1, MaturitySize: 2, FurLength: 1, Color1: 3, Color2: 7, Vaccinated: 3, Dewormed: 3, Sterilized: 1, Health: 1, Fee: 0, PhotoAmt: 1, VideoAmt: 0, State: 41330, rescuer: 25, desc: 'Senior cat looking for a calm home.'},
   {name: 'Coco', Type: 1, Age: 3, Breed1: 307, Gender: 2, MaturitySize: 2, FurLength: 1, Color1: 7, Color2: 2, Vaccinated: 1, Dewormed: 1, Sterilized: 2, Health: 1, Fee: 0, PhotoAmt: 6, VideoAmt: 1, State: 41401, rescuer: 3, desc: 'Happy puppy with lots of energy, already knows sit and loves car rides. Vaccinated and dewormed, ready for a loving family.'},
 ].map(p => ({Breed2: 0, Color3: 0, Quantity: 1, ...p}));
-let pledges = {};
+// Shared database (Supabase). The publishable key only allows what the row-level security policies allow:
+// reading the feed, and adding shelters, pets and pledges that pass the table checks.
+const SB = {url: 'https://zumqnskfbuyhkpxcfvsk.supabase.co/rest/v1/', key: 'sb_publishable_xMKvB1ATllLEi1PuM20NSw_qHqjyIOO'};
+async function api(path, body) {
+  const r = await fetch(SB.url + path, {method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined,
+    headers: {apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json', Prefer: 'return=representation'}});
+  if (!r.ok) throw new Error(r.status + ' ' + await r.text());
+  return r.json();
+}
+let feedRows = null, online = true, pledges = {};
 try { pledges = JSON.parse(localStorage.getItem('ff_pledges') || '{}'); } catch (e) {}
+async function loadFeed() {
+  try { feedRows = await api('pet_feed?select=*&order=risk.desc&limit=60'); online = true; }
+  catch (e) { console.warn(e); online = false; feedRows = null; }
+  renderFeed(); renderMyPets();
+}
+function localRows() {
+  return SAMPLE.map(p => { const r = score(p); return {id: p.name, name: p.name, species: p.Type, age_months: p.Age, pred_days: r.days,
+    risk: r.risk, goal_myr: r.goal, pledged_myr: pledges[p.name] || 0, is_sample: true}; });
+}
 function renderFeed() {
   if (!M.aft) return;
-  const rows = SAMPLE.map(p => ({p, r: score(p)})).sort((a, b) => b.r.risk - a.r.risk);
+  const rows = (online && feedRows ? feedRows : localRows()).slice().sort((a, b) => b.risk - a.risk);
   let raised = 0, funded = 0;
-  $('feed').innerHTML = rows.map(({p, r}) => {
-    const got = Math.min(pledges[p.name] || 0, r.goal); raised += got; if (got >= r.goal) funded++;
-    const sp = p.Type === 1 ? T[lang].dog || 'Dog' : T[lang].cat || 'Cat';
-    return `<article class="pet"><h3>${esc(p.name)}</h3><span class="small">${esc(sp)} · ${p.Age} ${lang === 'fr' ? 'mois' : 'months'}</span>
-      <div><b style="font-size:22px">${Math.round(r.risk * 100)}%</b> <span class="small">${esc(w().waiting)}</span> · <b>${Math.round(Math.min(r.days, 365))}</b> <span class="small">${esc(w().days)}</span></div>
-      <div class="bar"><i style="width:${(100 * got / Math.max(r.goal, 1)).toFixed(0)}%"></i></div>
-      <span class="small">${esc(w().raised(got, r.goal))}</span>
-      <div class="give">${[10, 25, 50].map(v => `<button type="button" data-n="${esc(p.name)}" data-v="${v}">${esc(w().give)} ${v}</button>`).join('')}</div></article>`;
+  $('feed').innerHTML = (online ? '' : `<p class="small">${esc(w().offline)}</p>`) + rows.map(p => {
+    const got = Math.min(p.pledged_myr || 0, p.goal_myr); raised += p.pledged_myr || 0; if (got >= p.goal_myr) funded++;
+    const sp = p.species === 1 ? T[lang].dog || 'Dog' : T[lang].cat || 'Cat';
+    return `<article class="pet"><h3>${esc(p.name)}</h3><span class="small">${esc(sp)} · ${esc(p.age_months)} ${lang === 'fr' ? 'mois' : 'months'}${p.shelter_name ? ' · ' + esc(p.shelter_name) : ''}${p.is_sample ? ' · ' + esc(w().sample) : ''}</span>
+      <div><b style="font-size:22px">${Math.round(p.risk * 100)}%</b> <span class="small">${esc(w().waiting)}</span> · <b>${Math.round(Math.min(p.pred_days, 365))}</b> <span class="small">${esc(w().days)}</span></div>
+      <div class="bar"><i style="width:${Math.min(100, 100 * got / Math.max(p.goal_myr, 1)).toFixed(0)}%"></i></div>
+      <span class="small">${esc(w().raised(p.pledged_myr || 0, p.goal_myr))}</span>
+      <div class="give">${[10, 25, 50].map(v => `<button type="button" data-id="${esc(p.id)}" data-v="${v}">${esc(w().give)} ${v}</button>`).join('')}</div></article>`;
   }).join('');
   $('sRaised').textContent = raised; $('sFunded').textContent = funded;
 }
-$('feed').addEventListener('click', e => {
+$('feed').addEventListener('click', async e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
-  pledges[b.dataset.n] = (pledges[b.dataset.n] || 0) + +b.dataset.v;
+  b.disabled = true;
+  if (online) {
+    try { await api('pledges', {pet_id: b.dataset.id, amount_myr: +b.dataset.v}); await loadFeed(); return; }
+    catch (err) { console.warn(err); b.disabled = false; return; }
+  }
+  pledges[b.dataset.id] = (pledges[b.dataset.id] || 0) + +b.dataset.v;
   try { localStorage.setItem('ff_pledges', JSON.stringify(pledges)); } catch (err) {}
   renderFeed();
 });
+
+// Publishing a pet from the shelter view
+let myShelter = null;
+try { myShelter = JSON.parse(localStorage.getItem('ff_shelter') || 'null'); } catch (e) {}
+if (myShelter) $('shelterName').value = myShelter.name;
+$('pubBtn').addEventListener('click', async () => {
+  const name = $('shelterName').value.trim(), msg = $('pubMsg');
+  if (name.length < 2) { msg.textContent = w().needShelter; return; }
+  const p = profile(), r = score(p);
+  $('pubBtn').disabled = true;
+  try {
+    if (!myShelter || myShelter.name !== name) {
+      const [sh] = await api('shelters', {name, state: $('state').selectedOptions[0]?.textContent || null,
+        cost_dog: Math.round(costFor(1)), cost_cat: Math.round(costFor(2))});
+      myShelter = {id: sh.id, name: sh.name};
+      try { localStorage.setItem('ff_shelter', JSON.stringify(myShelter)); } catch (e) {}
+    }
+    const best = photos.filter(x => x.r).reduce((a, b) => (!a || b.r.score > a.r.score) ? b : a, null);
+    const listing = {Age: p.Age, Breed1: p.Breed1, Gender: p.Gender, MaturitySize: p.MaturitySize, FurLength: p.FurLength,
+      Vaccinated: p.Vaccinated, Dewormed: p.Dewormed, Sterilized: p.Sterilized, Health: p.Health, Fee: p.Fee,
+      PhotoAmt: p.PhotoAmt, VideoAmt: p.VideoAmt, State: p.State, desc: p.desc.slice(0, 600)};
+    await api('pets', {shelter_id: myShelter.id, name: p.name || 'No name', species: p.Type, age_months: Math.round(p.Age) || 0,
+      pred_days: Math.min(r.days, 2000), risk: r.risk, goal_myr: r.goal, photo_score: best ? Math.round(best.r.score) : null, listing});
+    msg.textContent = w().pubOk(p.name || 'This pet');
+    await loadFeed();
+  } catch (e) { console.warn(e); msg.textContent = w().pubFail; }
+  $('pubBtn').disabled = false;
+});
+function renderMyPets() {
+  if (!myShelter || !feedRows) { $('myPets').innerHTML = ''; return; }
+  const mine = feedRows.filter(r => r.shelter_id === myShelter.id);
+  $('myPets').innerHTML = mine.length ? `<h3 style="margin-top:16px">${esc(w().myPets)}</h3><ul class="levers">${mine.map(r =>
+    `<li><span>${esc(r.name)}</span><span class="d">${esc(w().raised(r.pledged_myr, r.goal_myr))}</span></li>`).join('')}</ul>` : '';
+}
 
 // ---------- method view ----------
 function renderFlags() {
@@ -516,7 +584,7 @@ async function boot() {
       getJSON('models/photo_coach_model.json', n => { got.c = n; show(); })]);
     try { LABELS = await getJSON('models/labels.json', () => {}); fillSelects(); } catch (e) { LABELS = null; }
     M.aft = FF.loadXgb(aft); M.clf = FF.loadXgb(clf); M.featureList = fl; M.coach = coachM;
-    update(); renderFeed(); renderFlags();
+    update(); renderFeed(); renderFlags(); loadFeed();
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
     const enc = await getJSON('models/mobilenet_v3_small_features.onnx.json', n => { got.d = n; show(); });
