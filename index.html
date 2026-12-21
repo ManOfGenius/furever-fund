@@ -279,6 +279,7 @@ const W = { // short strings built by script
   appeal:"photo score",best:"Best cover",wait:"Analysing…",noIssue:"No common problem detected.",
   tips:{Blur:"Looks blurry: hold the phone steady and focus on the eyes.",Eyes:"Eyes are hard to see: get down to the pet's eye level.",Face:"Face is not clearly visible: frame the head from the front.",Near:"The pet is far away: move closer so it fills the frame.",Human:"A person is visible: frame the pet alone.",Occlusion:"Something hides the pet (bars, fence): change the angle.",Info:"Text or a logo is on the photo: use one without text.",Collage:"This is a collage: use one clear photo.",dark:"The photo is dark: shoot in daylight, near a window."},
   flags:{"Subject Focus":"Pet in focus",Eyes:"Eyes visible",Face:"Face visible",Near:"Pet close",Action:"In action",Accessory:"Accessory",Group:"Several pets",Collage:"Collage",Human:"Person visible",Occlusion:"Bars or fence",Info:"Text or logo",Blur:"Blurry"},
+  withPhoto:"includes the photo score",
   pubOk:n=>`${n} is now in the donor feed.`,pubFail:"Could not reach the database. Check your connection and try again.",needShelter:"Enter your shelter's name first.",myPets:"Published by your shelter",offline:"Offline mode: sample pets and pledges stay in your browser.",sample:"sample",
   days:"days",waiting:"waiting risk",raised:(a,g)=>`${a} of ${g} MYR`,give:"Pledge",fail:"Could not load the models. Check your connection and reload."},
  fr:{yes:"Oui",no:"Non",unsure:"Ne sait pas",male:"Mâle",female:"Femelle",mixedSex:"Mixte (groupe)",small:"Petite",medium:"Moyenne",large:"Grande",xl:"Très grande",short:"Court",mediumF:"Moyen",long:"Long",healthy:"En bonne santé",minor:"Blessure légère",serious:"Blessure grave",none:"Aucune",
@@ -290,6 +291,7 @@ const W = { // short strings built by script
   appeal:"score photo",best:"Meilleure couverture",wait:"Analyse…",noIssue:"Aucun défaut courant détecté.",
   tips:{Blur:"Photo floue : stabilisez le téléphone et faites la mise au point sur les yeux.",Eyes:"Les yeux se voient mal : placez-vous à hauteur de l'animal.",Face:"Le visage n'est pas bien visible : cadrez la tête de face.",Near:"L'animal est loin : rapprochez-vous pour qu'il remplisse le cadre.",Human:"Une personne est visible : cadrez l'animal seul.",Occlusion:"Quelque chose masque l'animal (barreaux, grillage) : changez d'angle.",Info:"Texte ou logo sur la photo : utilisez une photo sans texte.",Collage:"C'est un collage : préférez une seule photo nette.",dark:"La photo est sombre : prenez-la à la lumière du jour, près d'une fenêtre."},
   flags:{"Subject Focus":"Animal net",Eyes:"Yeux visibles",Face:"Visage visible",Near:"Animal proche",Action:"En action",Accessory:"Accessoire",Group:"Plusieurs animaux",Collage:"Collage",Human:"Personne visible",Occlusion:"Barreaux, grillage",Info:"Texte ou logo",Blur:"Flou"},
+  withPhoto:"tient compte du score photo",
   pubOk:n=>`${n} est maintenant dans le fil des donateurs.`,pubFail:"Impossible de joindre la base de données. Vérifiez la connexion et réessayez.",needShelter:"Indiquez d'abord le nom de votre refuge.",myPets:"Publiés par votre refuge",offline:"Mode hors ligne : les animaux d'exemple et les promesses restent dans votre navigateur.",sample:"exemple",
   days:"jours",waiting:"risque d'attente",raised:(a,g)=>`${a} sur ${g} MYR`,give:"Promettre",fail:"Impossible de charger les modèles. Vérifiez la connexion et rechargez."}
 };
@@ -337,20 +339,22 @@ function profile() {
   return {Type: species, Age: n('age'), Breed1: n('breed'), Breed2: 0, Gender: n('gender'), Color1: n('color1'), Color2: n('color2'), Color3: 0,
     MaturitySize: n('size'), FurLength: n('fur'), Vaccinated: n('vacc'), Dewormed: n('deworm'), Sterilized: n('ster'), Health: n('health'),
     Quantity: n('qty'), Fee: n('fee'), State: n('state'), VideoAmt: n('videos'), PhotoAmt: n('photos'),
-    name: $('name').value.trim(), desc: $('desc').value, rescuer: n('rescuer')};
+    name: $('name').value.trim(), desc: $('desc').value, rescuer: n('rescuer'), photoAppeal: bestAppeal()};
 }
-function features(p) {
+function features(p, list) {
   const words = p.descWords ?? (p.desc.trim() ? p.desc.trim().split(/\s+/).length : 0);
   const chars = p.descLen ?? p.desc.length;
   const f = {...p, is_mixed_breed: (p.Breed1 === 307 || p.Breed2 > 0) ? 1 : 0, has_name: p.name ? 1 : 0,
     desc_len: chars, desc_words: words, age_years: p.Age / 12, fee_free: p.Fee === 0 ? 1 : 0, photo_none: p.PhotoAmt === 0 ? 1 : 0,
-    sent_score: NaN, sent_mag: NaN, sent_n: NaN, rescuer_count: p.rescuer};
-  return M.featureList.map(k => f[k]);
+    sent_score: NaN, sent_mag: NaN, sent_n: NaN, rescuer_count: p.rescuer, photo_appeal: p.photoAppeal ?? NaN};
+  return (list || M.featureList).map(k => f[k]);
 }
 function costFor(type) { const v = parseFloat($(type === 1 ? 'costDog' : 'costCat').value); return Number.isFinite(v) ? v : 0; }
 function score(p) {
-  const x = features(p);
-  const days = FF.predict(M.aft, x), risk = FF.predict(M.clf, x);
+  // With an analysed photo, use the models that also take the first photo's appeal (notebook 2, section 8).
+  const withPhoto = p.photoAppeal != null && M.aftP && M.clfP;
+  const x = features(p, withPhoto ? M.featureListP : null);
+  const days = FF.predict(withPhoto ? M.aftP : M.aft, x), risk = FF.predict(withPhoto ? M.clfP : M.clf, x);
   const months = Math.max(0.5, Math.min(days, 365) / 30.44);
   return {days, risk, months, goal: Math.round(months * costFor(p.Type) / 10) * 10};
 }
@@ -368,6 +372,7 @@ function update() {
   const tag = r.risk >= 0.4 ? ['tagHigh', '#a61b0e', '#fff'] : r.risk >= 0.2 ? ['tagMid', '#f26b21', '#1d1206'] : ['tagLow', '#2b6cb0', '#fff'];
   const t = $('rTag'); t.textContent = w()[tag[0]]; t.style.background = tag[1]; t.style.color = tag[2];
   $('rGoalNote').textContent = w().goalNote(r.months.toFixed(1), costFor(p.Type));
+  if (p.photoAppeal != null && M.aftP) $('rGoalNote').textContent += ' · ' + w().withPhoto;
   // Only levers about the listing itself: health-care fields are confounded with age in the data (see notebook 1, section 6b).
   const base = r.risk, L = w().lv, out = [];
   const tryLever = (key, ok, change) => { if (!ok) return; const q = {...p}; change(q); const d = score(q).risk - base; if (d < -0.005) out.push([key, d]); };
@@ -394,6 +399,7 @@ $('costCat').addEventListener('input', () => { update(); renderFeed(); });
 
 // ---------- photo coach ----------
 let session = null; const photos = [];
+const bestAppeal = () => { const d = photos.filter(x => x.r); return d.length ? Math.max(...d.map(x => x.r.score)) : null; };
 async function embed(img) {
   const c = document.createElement('canvas'); c.width = c.height = 224;
   const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 224, 224);
@@ -583,6 +589,10 @@ async function boot() {
       getJSON('models/feature_list.json', () => {}),
       getJSON('models/photo_coach_model.json', n => { got.c = n; show(); })]);
     try { LABELS = await getJSON('models/labels.json', () => {}); fillSelects(); } catch (e) { LABELS = null; }
+    try {
+      const [ap, cp, flp] = await Promise.all([getJSON('models/stay_aft_model_photo.json', () => {}), getJSON('models/long_stay_clf_photo.json', () => {}), getJSON('models/feature_list_photo.json', () => {})]);
+      M.aftP = FF.loadXgb(ap); M.clfP = FF.loadXgb(cp); M.featureListP = flp;
+    } catch (e) { M.aftP = null; }
     M.aft = FF.loadXgb(aft); M.clf = FF.loadXgb(clf); M.featureList = fl; M.coach = coachM;
     update(); renderFeed(); renderFlags(); loadFeed();
     ort.env.wasm.numThreads = 1;
