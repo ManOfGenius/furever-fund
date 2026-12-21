@@ -205,8 +205,8 @@ textarea{min-height:92px;resize:vertical;width:100%}
     <p data-i="mText">Two small models, trained on PetFinder.my public data, run entirely in the visitor's browser. Hosting is a static page, so the running cost stays near zero whatever the traffic.</p>
   </section>
   <div class="kpi">
-    <div><b>0.767</b><span class="small" data-i="k1">AUC, long-stay risk (grouped by rescuer)</span></div>
-    <div><b>0.679</b><span class="small" data-i="k2">C-index, time to adoption</span></div>
+    <div><b>0.771</b><span class="small" data-i="k1">AUC, long-stay risk with the photo score (0.766 without)</span></div>
+    <div><b>0.685</b><span class="small" data-i="k2">C-index, time to adoption</span></div>
     <div><b>0.39</b><span class="small" data-i="k3">Quadratic kappa, 5 speed classes</span></div>
     <div><b>19.4</b><span class="small" data-i="k4">Photo score RMSE (baseline 20.6)</span></div>
   </div>
@@ -231,7 +231,7 @@ textarea{min-height:92px;resize:vertical;width:100%}
     </section>
     <section class="card">
       <h3 data-i="m4">4. Running cost</h3>
-      <p data-i="m4t">No server and no paid API. A first visit downloads about 20 MB (models and the ONNX runtime), cached afterwards. On a free static host such as Cloudflare Pages, 1,000 users cost about 20 GB of bandwidth and USD 0. Payment processing fees would apply once real donations are connected.</p>
+      <p data-i="m4t">No application server and no paid API; the shared donor feed is a few rows on Supabase's free tier. A first visit downloads about 20 MB (models and the ONNX runtime), cached afterwards. On a free static host such as Cloudflare Pages, 1,000 users cost about 20 GB of bandwidth and USD 0. Payment processing fees would apply once real donations are connected.</p>
     </section>
     <section class="card">
       <h3 data-i="m5">5. Limits</h3>
@@ -259,11 +259,11 @@ const T = {
   coachTitle:"Coach photo",coachText:"Les fiches sans photo sont celles qui attendent le plus souvent encore à J100. Ajoutez une ou plusieurs photos : le coach note l'attrait de chacune, signale les défauts courants et choisit la meilleure photo de couverture. Les photos sont analysées sur votre appareil et jamais envoyées.",pick:"Choisir des photos",dropHint:"ou déposez-les ici",
   donTitle:"Parrainez un animal qui risque d'attendre",donText:"Les animaux sont classés selon leur risque d'être encore au refuge après 100 jours. Chaque objectif couvre la nourriture et les soins jusqu'à la date d'adoption prévue.",donSample:"Base de données partagée en ligne : tous les visiteurs voient les mêmes animaux et les mêmes promesses. Une promesse enregistre un engagement ; aucun paiement n'est effectué dans cette démo. Les animaux du refuge d'exemple sont inventés.",sRaised:"promis à ce jour (MYR)",pubTitle:"Publier pour le parrainage",pubNote:"Ajoute cet animal et son objectif au fil des donateurs, dans une base de données partagée en ligne.",fShelter:"Nom du refuge",pubBtn:"Publier pour les donateurs",sFunded:"animaux entièrement financés",
   mTitle:"Comment fonctionne FurEver Fund",mText:"Deux petits modèles, entraînés sur les données publiques de PetFinder.my, tournent entièrement dans le navigateur du visiteur. L'hébergement est une page statique : le coût reste quasi nul, quel que soit le trafic.",
-  k1:"AUC, risque de long séjour (groupé par sauveteur)",k2:"C-index, délai d'adoption",k3:"Kappa quadratique, 5 classes",k4:"RMSE du score photo (référence 20,6)",
+  k1:"AUC, risque de long séjour avec le score photo (0,766 sans)",k2:"C-index, délai d'adoption",k3:"Kappa quadratique, 5 classes",k4:"RMSE du score photo (référence 20,6)",
   m1:"1. Modèle de séjour",m1t:"14 993 fiches PetFinder.my. La vitesse d'adoption n'est connue que sous forme d'intervalle (adopté entre J8 et J30, ou pas adopté à J100) : le modèle principal est un modèle de survie XGBoost à censure par intervalle. Un second modèle XGBoost estime le risque d'attendre encore à J100. La validation utilise 5 plis groupés par sauveteur. Les risques sont bien calibrés : quand il annonce 42 %, environ 41 % de ces animaux attendaient encore.",
   m2:"2. Coach photo",m2t:"9 912 photos du concours PetFinder.my Pawpularity. Un petit réseau pré-entraîné (MobileNetV3-Small, 3,7 Mo) transforme chaque photo en vecteur ; des modèles linéaires prédisent le score d'attrait et 12 critères de composition. Vérifié sur 14 652 fiches réelles, le score d'attrait de la première photo prédit le long séjour (AUC 0,60), même à âge, espèce et nombre de photos égaux. Les détecteurs de défauts ne prédisent pas l'adoption : les conseils sont des conseils de photographie, et le score affiché est le score d'attrait seul. Il tourne sur l'appareil avec ONNX Runtime Web.",
   m3:"3. Objectif de parrainage",m3t:"Objectif = mois prévus au refuge (au moins un demi-mois, au plus 12) × tarif mensuel de parrainage selon l'espèce. Par défaut, les tarifs demandés aux donateurs par la SPCA de Kota Kinabalu (Sabah) en décembre 2025 : 120 RM par mois pour un chien, 80 RM pour un chat. Chaque refuge peut fixer les siens.",costDog:"Soins mensuels, chien (MYR)",costCat:"Soins mensuels, chat (MYR)",
-  m4:"4. Coût d'exploitation",m4t:"Pas de serveur ni d'API payante. Une première visite télécharge environ 20 Mo (modèles et moteur ONNX), ensuite mis en cache. Sur un hébergeur statique gratuit comme Cloudflare Pages, 1 000 utilisateurs représentent environ 20 Go de bande passante et 0 USD. Des frais de paiement s'appliqueraient une fois de vrais dons connectés.",
+  m4:"4. Coût d'exploitation",m4t:"Pas de serveur d'application ni d'API payante ; le fil partagé des donateurs tient en quelques lignes sur l'offre gratuite de Supabase. Une première visite télécharge environ 20 Mo (modèles et moteur ONNX), ensuite mis en cache. Sur un hébergeur statique gratuit comme Cloudflare Pages, 1 000 utilisateurs représentent environ 20 Go de bande passante et 0 USD. Des frais de paiement s'appliqueraient une fois de vrais dons connectés.",
   m5:"5. Limites",m5t:"Le modèle est le moins précis pour les animaux de 3 à 12 mois. Le score d'attrait est tiré vers le milieu : il sert surtout à comparer des photos du même animal. Le modèle déployé n'utilise pas le sentiment de la description, que le navigateur ne peut pas calculer ; s'en passer coûte peu de précision.",
   foot:"Réalisé par Dr MVOGO ELOUNDOU Guy Dieudonné pour le hackathon PetFinder.my – AI Fur Good. Données : PetFinder.my (Kaggle)."}
 };
